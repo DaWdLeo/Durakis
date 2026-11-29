@@ -1,0 +1,11 @@
+/* Scoped controls; existing app layouts and game boards stay unchanged. */
+.orbit-fullscreen{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:0 10px;border:0;border-radius:24px;background:transparent;color:inherit;font:500 12px/1.2 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.orbit-fullscreen svg{width:19px;height:19px;flex:none}
+.orbit-fullscreen:disabled{opacity:.5;cursor:default}
+.orbit-fullscreen:focus-visible,.orbit-game-nav a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.head-actions .orbit-fullscreen{text-decoration:none;background:var(--soft);color:var(--fg)}
+.head-actions .orbit-fullscreen[aria-pressed="true"]{background:var(--sand)}
+.orbit-game-nav{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));z-index:1000;display:flex;align-items:center;gap:4px;background:#E1DBCF;color:#292824;border-radius:24px;padding:0 4px;max-width:calc(100% - 16px)}
+.orbit-game-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:inherit;text-decoration:none;font:12px system-ui,sans-serif;white-space:nowrap}
+.orbit-game-nav .orbit-fullscreen[aria-pressed="true"]{background:#D9D2C4}
+@media(max-width:430px){.head-actions .orbit-fullscreen span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.head-actions .orbit-fullscreen{padding:0 12px}}

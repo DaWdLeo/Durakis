@@ -1,0 +1,2541 @@
+<!DOCTYPE html>
+<html lang="de" data-open-orbit="1" data-edition="classic">
+<head><script>const offlineRequest=()=>Promise.reject(new Error('Netzwerk in dieser Demo deaktiviert'));</script><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; media-src 'self' data: blob:; worker-src 'none'"><meta name="referrer" content="no-referrer">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#08090c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="ORBIT DURAK LEAGUE – Offline-Ligaverwaltung für Durak mit echten Karten">
+<title>ORBIT DURAK LEAGUE</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23b4232a'/%3E%3Cpath fill='%23fff' d='M12 4C10 6.6 5.5 8.8 5.5 12.4a3.3 3.3 0 0 0 5.6 2.4L10 19h4l-1.1-4.2a3.3 3.3 0 0 0 5.6-2.4C18.5 8.8 14 6.6 12 4z'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#08090c;--bg2:#0e1015;--card:#14171f;--card2:#1a1e28;--card3:#222735;--line:#272c3a;--line2:#343a4b;
+  --text:#ede9e0;--muted:#959aa8;--dim:#6b7080;
+  --red:#e0393e;--red2:#b4232a;--redbg:rgba(224,57,62,.14);
+  --gold:#d9a84e;--gold2:#f2cf84;--goldbg:rgba(217,168,78,.13);
+  --green:#3f9f6f;--greenbg:rgba(63,159,111,.15);--blue:#4a86d8;--orange:#e58a3a;
+  --r:16px;--r2:22px;--shadow:0 10px 30px rgba(0,0,0,.45);
+  --font:"Segoe UI",Roboto,"Noto Sans","DejaVu Sans",system-ui,sans-serif;
+  --nav:84px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;overscroll-behavior:none}
+body{background:radial-gradient(1200px 600px at 10% -10%,rgba(224,57,62,.10),transparent 60%),radial-gradient(900px 500px at 110% 0%,rgba(217,168,78,.08),transparent 60%),var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+.num,.tab{font-variant-numeric:tabular-nums}
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+svg.i{width:1.25em;height:1.25em;vertical-align:-.25em;fill:currentColor;flex:none}
+svg.i.s{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Shell ---------- */
+#app{display:grid;grid-template-columns:var(--nav) 1fr;grid-template-rows:64px 1fr;height:100%;height:100dvh}
+.top{grid-column:1/3;display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid var(--line);background:rgba(8,9,12,.85);backdrop-filter:blur(10px);z-index:5}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;font-size:15px;white-space:nowrap}
+.logo .mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--red),var(--red2));box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 6px 18px rgba(224,57,62,.35)}
+.logo .mark svg{width:20px;height:20px;fill:#fff}
+.logo small{display:block;font-size:10px;letter-spacing:.3em;color:var(--gold);font-weight:700}
+.top .ctx{flex:1;min-width:0;display:flex;gap:10px;align-items:center;overflow:hidden}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:13px;font-weight:600;white-space:nowrap}
+.pill.gold{color:var(--gold2);border-color:rgba(217,168,78,.35);background:var(--goldbg)}
+.pill.red{color:#ffb3b5;border-color:rgba(224,57,62,.4);background:var(--redbg)}
+.pill.green{color:#9fe0bd;border-color:rgba(63,159,111,.4);background:var(--greenbg)}
+.save{font-size:12px;color:var(--muted);white-space:nowrap}
+.save.err{color:var(--red)}
+.iconbtn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line)}
+.iconbtn:active{transform:scale(.95)}
+nav.rail{grid-row:2;display:flex;flex-direction:column;gap:4px;padding:10px 8px;border-right:1px solid var(--line);overflow-y:auto;background:rgba(14,16,21,.6)}
+nav.rail button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;border-radius:14px;color:var(--muted);font-size:11px;font-weight:600;position:relative}
+nav.rail button svg{width:24px;height:24px}
+nav.rail button.on{color:var(--text);background:var(--card2)}
+nav.rail button.on::before{content:"";position:absolute;left:-8px;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--red)}
+nav.rail button .badge{position:absolute;top:6px;right:12px;min-width:16px;height:16px;border-radius:8px;background:var(--red);color:#fff;font-size:10px;display:grid;place-items:center;padding:0 4px}
+main{grid-row:2;min-width:0;overflow-y:auto;overflow-x:hidden;padding:20px 22px 40px;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+@media (max-width:899px),(orientation:portrait){
+  #app{grid-template-columns:1fr;grid-template-rows:58px 1fr 70px}
+  .top{grid-column:1}
+  nav.rail{grid-row:3;flex-direction:row;border-right:0;border-top:1px solid var(--line);overflow-x:auto;overflow-y:hidden;padding:6px;gap:2px;background:rgba(8,9,12,.96)}
+  nav.rail button{min-width:68px;padding:6px 4px}
+  nav.rail button.on::before{left:16px;right:16px;top:-6px;bottom:auto;width:auto;height:3px}
+  main{grid-row:2;padding:14px 12px 30px}
+  .logo .txt{display:none}
+  .top .ctx .pill.gold,.save{display:none}
+  .dk{grid-template-columns:76px minmax(0,1fr) 56px;gap:10px;padding:12px}
+  .coaster{width:76px;height:76px}.coaster svg{width:52px;height:40px}
+  .check{width:56px;height:56px}
+  .dk .vals{gap:10px}.dk .vals b{font-size:20px}.dk .vals span{font-size:10px;letter-spacing:.04em}
+  .tbl .pl .nm{max-width:118px}
+  .toast{bottom:150px}
+  .tbl td{padding:9px 6px}
+  .seat{min-height:120px;padding:10px 4px 8px}
+  .seat .nm{font-size:14px}
+  h1{font-size:24px}
+  .card{padding:14px;border-radius:18px}
+  .top{gap:8px;padding:0 10px}
+}
+
+/* ---------- Bausteine ---------- */
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:.02em}
+h1{font-size:28px}h2{font-size:20px;text-transform:uppercase;letter-spacing:.1em}h3{font-size:16px}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.22em;color:var(--gold);font-weight:700}
+.muted{color:var(--muted)}.dim{color:var(--dim)}.gold{color:var(--gold2)}.red{color:var(--red)}.green{color:#7fd1a6}
+.card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:var(--r2);padding:18px;box-shadow:var(--shadow)}
+.card.flat{box-shadow:none}
+.card h2{margin-bottom:14px}
+.row{display:flex;gap:12px;align-items:center}.wrap{flex-wrap:wrap}.between{justify-content:space-between}.grow{flex:1;min-width:0}
+.stack>*+*{margin-top:16px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:899px){.g2,.g3{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 22px;border-radius:14px;background:var(--card3);border:1px solid var(--line2);font-weight:700;font-size:16px;transition:transform .08s,background .2s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(180deg,#e8464b,var(--red2));border-color:#f0666a55;color:#fff;box-shadow:0 8px 24px rgba(224,57,62,.3)}
+.btn.goldb{background:linear-gradient(180deg,#e7bb63,#b98a33);color:#1b1408;border-color:#f2cf8455}
+.btn.ghost{background:transparent}
+.btn.danger{background:transparent;border-color:rgba(224,57,62,.5);color:#ff9a9d}
+.btn.big{min-height:66px;font-size:19px;padding:0 28px;border-radius:18px}
+.btn.sm{min-height:40px;padding:0 14px;font-size:14px;border-radius:11px}
+.btn[disabled]{opacity:.38;pointer-events:none}
+.btn.block{width:100%}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:700}
+.field input,.field select,.field textarea{min-height:52px;padding:0 14px;border-radius:12px;background:var(--bg2);border:1px solid var(--line2);font-size:17px;outline:none}
+.field textarea{padding:12px 14px;min-height:80px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}
+.field .hint{font-size:12px;color:var(--dim)}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0}
+.sw{width:58px;height:34px;border-radius:17px;background:var(--card3);border:1px solid var(--line2);position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#cfd2da;transition:transform .2s}
+.sw.on{background:var(--green)}.sw.on::after{transform:translateX(24px);background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.kpi{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi .v{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:4px;font-weight:600}
+.progress{height:10px;border-radius:6px;background:var(--card3);overflow:hidden}
+.progress>i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.progress.green>i{background:linear-gradient(90deg,#2e7d57,#56c08c)}
+.issues{list-style:none;margin:0;padding:0}
+.issues li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.issues li:last-child{border:0}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none}
+.dot.ok{background:var(--green)}.dot.warn{background:var(--orange)}.dot.error{background:var(--red)}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{min-height:40px;padding:0 14px;border-radius:10px;color:var(--muted);font-weight:700;font-size:14px}
+.seg button.on{background:var(--card3);color:var(--text)}
+
+/* ---------- Avatare ---------- */
+.av{--s:44px;width:var(--s);height:var(--s);border-radius:50%;flex:none;display:grid;place-items:center;position:relative;overflow:hidden;background:var(--c,#333);box-shadow:0 0 0 2px rgba(255,255,255,.07)}
+.av img{width:100%;height:100%;object-fit:cover}
+.av svg{width:52%;height:52%;fill:rgba(255,255,255,.92)}
+.av .ini{position:absolute;bottom:6%;font-size:calc(var(--s)*.22);font-weight:800;color:rgba(255,255,255,.85);letter-spacing:.05em}
+.av.has-ini svg{transform:translateY(-12%)}
+.no{display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 6px;border-radius:8px;background:#0b0c10;border:1px solid var(--line2);font-weight:800;font-size:13px;color:var(--gold2);font-variant-numeric:tabular-nums}
+.no.big{min-width:56px;height:44px;font-size:22px;border-radius:12px}
+
+/* ---------- Live / Tische ---------- */
+.livehead{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;margin-bottom:18px}
+.livehead .big{font-size:42px;font-weight:900;line-height:1;letter-spacing:.01em}
+.livehead .big span{color:var(--red)}
+.livegrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:20px;align-items:start}
+.livegrid>*{min-width:0}
+@media (max-width:1199px){.livegrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:899px){.livehead{grid-template-columns:1fr;gap:10px}.livehead .big{font-size:30px}}
+.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
+@media (max-width:640px){.tables{grid-template-columns:1fr}}
+.tcard{background:linear-gradient(180deg,#171a23,#10131a);border:1px solid var(--line);border-radius:22px;padding:14px;position:relative;transition:border-color .25s,box-shadow .25s}
+.tcard.done{border-color:rgba(63,159,111,.45)}
+.tcard.done.draw{border-color:rgba(74,134,216,.5)}
+.tcard .th{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.tcard .tn{display:flex;align-items:center;gap:8px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;font-size:14px}
+.tcard .tn svg{width:18px;height:18px}
+.tcard .st{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--dim)}
+.tcard.done .st{color:#7fd1a6}.tcard.draw .st{color:#8fb7ef}
+.seats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seat{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 10px;border-radius:16px;background:var(--card2);border:2px solid transparent;min-height:132px;position:relative;transition:background .2s,border-color .2s,transform .08s}
+.seat:active{transform:scale(.96)}
+.seat .nm{font-weight:700;font-size:15px;text-align:center;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.seat .mv{font-size:11px;font-weight:800;color:var(--gold);letter-spacing:.04em;margin-top:-2px}
+.seat .tag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;font-size:11px;font-weight:900;letter-spacing:.14em;padding:3px 8px;border-radius:6px;display:none;white-space:nowrap}
+.seat.loser{background:var(--redbg);border-color:var(--red)}
+.seat.loser .tag{display:block}
+.seat.dim{opacity:.55}
+.drawbtn{margin-top:8px;width:100%;min-height:48px;border-radius:14px;background:var(--bg2);border:1px dashed var(--line2);color:var(--muted);font-weight:700;letter-spacing:.06em}
+.drawbtn.on{background:rgba(74,134,216,.16);border:1px solid var(--blue);color:#cfe0fb}
+.pausebar{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--bg2);border:1px dashed var(--line2);display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--muted)}
+.closebar{position:sticky;bottom:-30px;margin:16px -4px 0;padding:12px 4px;background:linear-gradient(180deg,transparent,var(--bg) 30%);z-index:3}
+.flash{animation:flash .6s ease}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(224,57,62,.7)}100%{box-shadow:0 0 0 18px rgba(224,57,62,0)}}
+
+/* ---------- Tabellen ---------- */
+.tbl{width:100%;border-collapse:separate;border-spacing:0 6px}
+.tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--dim);font-weight:700;text-align:right;padding:0 8px;white-space:nowrap}
+.tbl th.l,.tbl td.l{text-align:left}
+.tbl td{background:var(--card2);padding:10px 8px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl td:first-child{border-radius:12px 0 0 12px;padding-left:12px}
+.tbl td:last-child{border-radius:0 12px 12px 0;padding-right:12px}
+.tbl tr.top1 td{background:#262218}.tbl tr.top1 td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
+.tbl tr.top2 td{background:#22242a}.tbl tr.top2 td:first-child{box-shadow:inset 4px 0 0 #c9ced8}
+.tbl tr.top3 td{background:#25201c}.tbl tr.top3 td:first-child{box-shadow:inset 4px 0 0 #c98a5a}
+.tbl tr.click{cursor:pointer}
+.tbl .rk{font-weight:900;font-size:18px;width:44px}
+.tbl .pl{display:flex;align-items:center;gap:10px;min-width:0}
+.tbl .pl .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.tbl .pts{font-weight:900;font-size:18px}
+.scroll-x{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.delta{display:inline-flex;align-items:center;font-size:12px;font-weight:800;gap:2px;min-width:30px;justify-content:flex-end}
+.delta.up{color:#7fd1a6}.delta.down{color:#ff8d91}.delta.eq{color:var(--dim)}
+.flag{display:inline-block;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;background:rgba(229,138,58,.16);color:#f3b27a;border:1px solid rgba(229,138,58,.35);margin-left:6px;letter-spacing:.04em}
+.flag.tb{background:rgba(74,134,216,.14);color:#a9c8f4;border-color:rgba(74,134,216,.35)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+
+/* ---------- Matrix ---------- */
+.mx{border-collapse:separate;border-spacing:3px;margin:auto}
+.mx th{font-size:12px;color:var(--gold2);font-weight:800;min-width:30px;height:30px;font-variant-numeric:tabular-nums}
+.mx th.rh{text-align:right;padding-right:6px;white-space:nowrap}
+.mx td{width:34px;height:34px;border-radius:8px;text-align:center;font-weight:800;font-size:13px;position:relative;cursor:pointer;font-variant-numeric:tabular-nums}
+.mx td.self{background:transparent;cursor:default}
+.mx td.c0{background:#2a2e39;color:#8b90a0}.mx td.c1{background:#2f8a5c;color:#fff}.mx td.c2{background:#3b6fc0;color:#fff}.mx td.c3{background:#d77a2c;color:#fff}
+.mx td .pl{position:absolute;right:3px;bottom:2px;width:6px;height:6px;border-radius:50%;background:var(--gold2)}
+.mx td.sel{outline:2px solid #fff}
+.mx td.hl,.mx th.hl{box-shadow:0 0 0 1px rgba(242,207,132,.5) inset}
+
+/* ---------- Bierdeckel ---------- */
+.deckel{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:14px}
+.dk .info{min-width:0}
+.dk{display:grid;grid-template-columns:92px minmax(0,1fr) 64px;gap:14px;align-items:center;padding:14px;border-radius:20px;background:var(--card2);border:1px solid var(--line);transition:border-color .2s,background .2s}
+.dk.ok{border-color:rgba(63,159,111,.55);background:linear-gradient(90deg,rgba(63,159,111,.12),var(--card2))}
+.dk.chg{border-color:rgba(229,138,58,.6)}
+.coaster{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#e9dcc0,#c9b38a 70%,#a88f62);box-shadow:0 0 0 4px #8a6f42 inset,0 0 0 7px #e8d9b8 inset,0 6px 14px rgba(0,0,0,.5);display:grid;place-items:center;position:relative}
+.coaster svg{width:64px;height:48px}
+.coaster .cn{position:absolute;top:6px;font-size:11px;font-weight:900;color:#5b4320}
+.dk .info .nm{font-weight:800;font-size:17px}
+.dk .vals{display:flex;gap:14px;margin-top:6px}
+.dk .vals b{font-size:22px;font-variant-numeric:tabular-nums}
+.dk .vals span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.check{width:64px;height:64px;border-radius:18px;border:2px solid var(--line2);display:grid;place-items:center;background:var(--bg2);color:var(--dim)}
+.check svg{width:32px;height:32px}
+.check.on{background:var(--green);border-color:#56c08c;color:#fff}
+
+/* ---------- Sheets / Overlays ---------- */
+.scrim{position:fixed;inset:0;background:rgba(3,4,6,.72);backdrop-filter:blur(6px);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.sheet{width:min(720px,100%);max-height:92dvh;overflow:auto;background:linear-gradient(180deg,#1a1e28,#111419);border:1px solid var(--line2);border-radius:26px 26px 0 0;padding:22px;animation:up .28s cubic-bezier(.2,.8,.2,1)}
+@media (min-width:900px) and (orientation:landscape){.scrim{align-items:center}.sheet{border-radius:26px}}
+.sheet .sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.toast{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:96px;background:#20242f;border:1px solid var(--line2);border-radius:16px;padding:12px 14px 12px 18px;display:flex;gap:14px;align-items:center;z-index:60;box-shadow:var(--shadow);animation:up .25s;max-width:calc(100% - 24px)}
+.toast .btn{min-height:40px}
+@media (min-width:900px) and (orientation:landscape){.toast{bottom:28px}}
+
+/* ---------- Feier / Podest ---------- */
+.celebrate{position:fixed;inset:0;z-index:70;background:radial-gradient(800px 500px at 50% 30%,rgba(217,168,78,.25),rgba(5,6,8,.95) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;overflow:auto;animation:fade .4s}
+.celebrate h1{font-size:clamp(28px,6vw,56px);text-transform:uppercase;letter-spacing:.08em}
+.rain{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:71}
+.rain svg{position:absolute;top:-60px;width:28px;height:28px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:24px 0;min-height:340px}
+.pod{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(30vw,200px)}
+.pod .blk{width:100%;border-radius:16px 16px 6px 6px;display:grid;place-items:start center;padding-top:12px;font-size:42px;font-weight:900;transform-origin:bottom;animation:rise 1s cubic-bezier(.2,.8,.2,1) both}
+.pod.p1 .blk{height:200px;background:linear-gradient(180deg,#f2cf84,#b98a33);color:#3a2a0b;animation-delay:.9s}
+.pod.p2 .blk{height:140px;background:linear-gradient(180deg,#dfe2ea,#8d93a3);color:#2a2d35;animation-delay:.5s}
+.pod.p3 .blk{height:100px;background:linear-gradient(180deg,#e2a476,#9a5b2f);color:#3b1e0a;animation-delay:.2s}
+.pod .who{animation:fade .6s both}
+.pod.p1 .who{animation-delay:1.6s}.pod.p2 .who{animation-delay:1.2s}.pod.p3 .who{animation-delay:.9s}
+.pod .nm{font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.trophy{width:110px;height:110px;filter:drop-shadow(0 8px 30px rgba(217,168,78,.6));animation:pop 1s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{transform:scale(.3) rotate(-15deg);opacity:0}to{transform:none;opacity:1}}
+.award{display:flex;gap:14px;align-items:center;padding:14px;border-radius:18px;background:var(--card2);border:1px solid var(--line)}
+.award .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--goldbg);color:var(--gold2);flex:none}
+.award .ic svg{width:28px;height:28px}
+
+/* ---------- Profil ---------- */
+.hero{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.hero .av{--s:132px;box-shadow:0 0 0 4px var(--gold),0 12px 40px rgba(217,168,78,.25)}
+.hero .rankbig{font-size:64px;font-weight:900;line-height:1;color:var(--gold2)}
+.chart{width:100%;height:auto;display:block}
+.chart .gl{stroke:#262b38;stroke-width:1}
+.chart .ax{fill:#7b8090;font-size:11px;font-family:var(--font)}
+.chart .ln{fill:none;stroke:var(--gold);stroke-width:2}
+.chart .ar{fill:url(#gg)}
+.chart .pt{fill:var(--gold2);stroke:#111419;stroke-width:2}
+.chart .day{stroke:#3a4052;stroke-dasharray:4 4}
+.tip{position:fixed;pointer-events:none;background:#232835;border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font-size:13px;z-index:80;box-shadow:var(--shadow);white-space:nowrap}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:12px}
+.grid>*{min-width:0}
+.pcard{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 12px;border-radius:20px;background:var(--card2);border:1px solid var(--line);text-align:center}
+.pcard .av{--s:84px}
+.pcard .nm{font-weight:800;font-size:17px}
+.avpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
+.avpick button{display:grid;place-items:center;padding:6px;border-radius:14px;border:2px solid transparent}
+.avpick button.on{border-color:var(--gold);background:var(--goldbg)}
+.reglist{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-weight:600;min-height:44px}
+.chip .av{--s:32px}
+.chip.add{border-style:dashed}
+.homehero{padding:40px 24px;text-align:center;border-radius:28px;background:radial-gradient(500px 260px at 50% 0%,rgba(224,57,62,.22),transparent 70%),linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line)}
+.homehero h1{font-size:clamp(30px,5vw,54px);letter-spacing:.1em;text-transform:uppercase}
+.suits{display:flex;gap:14px;justify-content:center;margin-bottom:12px}
+.suits svg{width:30px;height:30px}
+.feed{display:flex;flex-direction:column;gap:8px}
+.feed .it{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card2);font-size:14px}
+.view-ro{position:fixed;inset:0;overflow:auto;padding:24px}
+@media print{nav.rail,.top{display:none}}
+
+
+/* Version menu – same local storage, independent of the selected UI. */
+.edition-toggle{min-height:44px;min-width:44px;padding:0 8px;border:1px solid var(--line2);border-radius:9px;white-space:nowrap;font-size:12px;font-weight:700;background:var(--card2);color:var(--text)}
+.edition-list{display:grid;gap:10px}
+.edition-option{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;width:100%;min-height:78px;padding:12px;border:1px solid var(--line2);border-radius:10px;background:var(--card2);color:var(--text)}
+.edition-option b,.edition-option small{display:block}.edition-option small{margin-top:5px;color:var(--muted);line-height:1.35}.edition-option>span:last-child{flex:none;font-size:12px}.edition-option:disabled{border:2px solid var(--gold);cursor:default}
+.edition-toggle:focus-visible,.edition-option:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:899px),(orientation:portrait){.top .logo{display:none}.top .ctx{min-width:0}.edition-toggle{padding:0 6px}.top{gap:6px}}
+
+.orbit-return{min-height:44px;display:flex;align-items:center;color:var(--text);font-size:12px;white-space:nowrap;text-decoration:none}
+</style>
+</head>
+<body>
+<div id="app"><div class="empty" style="padding-top:30vh">ORBIT DURAK LEAGUE wird geladen …</div></div>
+<noscript>Diese Anwendung benötigt JavaScript.</noscript>
+<script>
+/* ORBIT DURAK LEAGUE – Kernlogik (DOM-frei, testbar)
+   Spielplanung (Kirkman-Tripelsysteme / Social-Golfer-Heuristik), Validierung,
+   Wertung, Tiebreaker, Statistiken, Auszeichnungen, ewige Tabelle. */
+(function (root) {
+  'use strict';
+
+  // ---------- Zufall (reproduzierbar über Seed) ----------
+  function rng(seed) {
+    let a = (seed >>> 0) || 1;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffle(arr, r) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(r() * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  const tkey = (t) => t.slice().sort((x, y) => x - y).join('-');
+
+  // ---------- Kirkman-Tripelsysteme ----------
+  // KTS(15): Packung von PG(3,2) – 7 Parallelklassen, jedes der 105 Paare genau einmal.
+  const KTS15 = [
+    [[0,1,2],[3,7,11],[4,9,14],[5,10,12],[6,8,13]],
+    [[0,3,4],[1,8,10],[2,12,13],[5,9,11],[6,7,14]],
+    [[0,5,6],[1,12,14],[2,7,10],[3,9,13],[4,8,11]],
+    [[0,7,8],[1,3,5],[2,11,14],[4,10,13],[6,9,12]],
+    [[0,9,10],[1,11,13],[2,3,6],[4,7,12],[5,8,14]],
+    [[0,11,12],[1,4,6],[2,8,9],[3,10,14],[5,7,13]],
+    [[0,13,14],[1,7,9],[2,4,5],[3,8,12],[6,10,11]]
+  ];
+  // KTS(9): affine Ebene AG(2,3) – 4 Parallelklassen.
+  function kts9() {
+    const p = (x, y) => x * 3 + y;
+    const cls = [];
+    cls.push([0,1,2].map(x => [0,1,2].map(y => p(x, y))));           // senkrecht
+    cls.push([0,1,2].map(y => [0,1,2].map(x => p(x, y))));           // waagrecht
+    for (const m of [1, 2]) {
+      cls.push([0,1,2].map(b => [0,1,2].map(x => p(x, (m * x + b) % 3))));
+    }
+    return cls;
+  }
+  const DESIGNS = { 15: KTS15, 9: kts9() };
+
+  function relabel(block, perm) { return block.map(cls => cls.map(t => t.map(x => perm[x]))); }
+
+  // Liefert `count` Umbenennungen des Basisdesigns mit möglichst wenigen gemeinsamen Dreiergruppen.
+  function designBlocks(n, count, r) {
+    const base = DESIGNS[n];
+    const ids = [...Array(n).keys()];
+    const used = new Map();
+    const blocks = [];
+    for (let b = 0; b < count; b++) {
+      let best = null, bestShared = Infinity;
+      const tries = b === 0 ? 1 : 6000;
+      for (let k = 0; k < tries && bestShared > 0; k++) {
+        const perm = shuffle(ids, r);
+        const blk = relabel(base, perm);
+        let shared = 0;
+        for (const cls of blk) for (const t of cls) if (used.has(tkey(t))) shared++;
+        if (shared < bestShared) { bestShared = shared; best = blk; }
+      }
+      for (const cls of best) for (const t of cls) used.set(tkey(t), (used.get(tkey(t)) || 0) + 1);
+      blocks.push(shuffle(best, r));
+    }
+    return blocks;
+  }
+
+  function designSchedule(n, days, rpd, r) {
+    const L = DESIGNS[n].length;
+    const R = days * rpd;
+    const rounds = [];
+    if (rpd >= L) {
+      // Jeder Spieltag beginnt mit vollständigen Designs => Begegnungsabdeckung je Spieltag.
+      const fullPerDay = Math.floor(rpd / L), rem = rpd % L;
+      const fillerNeeded = Math.ceil((rem * days) / L);
+      const blocks = designBlocks(n, fullPerDay * days + fillerNeeded, r);
+      const filler = [];
+      for (let i = fullPerDay * days; i < blocks.length; i++) filler.push(...blocks[i]);
+      let bi = 0, fi = 0;
+      for (let d = 0; d < days; d++) {
+        for (let f = 0; f < fullPerDay; f++) rounds.push(...blocks[bi++]);
+        for (let k = 0; k < rem; k++) rounds.push(filler[fi++]);
+      }
+    } else {
+      const blocks = designBlocks(n, Math.ceil(R / L), r);
+      for (const b of blocks) rounds.push(...b);
+      rounds.length = R;
+    }
+    return rounds.map(groups => ({ groups: groups.map(g => g.slice()), pauses: [] }));
+  }
+
+  // ---------- Generische Heuristik (Social-Golfer, simuliertes Abkühlen) ----------
+  function annealSchedule(n, G, days, rpd, r) {
+    const R = days * rpd;
+    const P = n - 3 * G;
+    const pauseCnt = new Array(n).fill(0);
+    const lastPause = new Array(n).fill(-9);
+    const rounds = [];
+    for (let k = 0; k < R; k++) {
+      let order = shuffle([...Array(n).keys()], r);
+      order.sort((a, b) => (pauseCnt[a] - pauseCnt[b]) || ((lastPause[a] === k - 1) - (lastPause[b] === k - 1)) || (lastPause[a] - lastPause[b]));
+      const pauses = order.slice(0, P);
+      pauses.forEach(p => { pauseCnt[p]++; lastPause[p] = k; });
+      const active = shuffle(order.slice(P), r);
+      const groups = [];
+      for (let g = 0; g < G; g++) groups.push(active.slice(g * 3, g * 3 + 3));
+      rounds.push({ groups, pauses, day: Math.floor(k / rpd) });
+    }
+    if (G < 1) return rounds;
+    // Kostenmodell
+    const pc = new Int32Array(n * n);
+    const dc = new Int32Array(days * n * n);
+    const tri = new Int16Array(n * n * n);
+    const pairSlots = 3 * G * R;
+    const totalPairs = n * (n - 1) / 2;
+    const Z = pairSlots >= totalPairs ? 8 : 2; // Strafe für nie begegnete Paare
+    const W = 7;                               // Strafe für identische Dreiergruppen
+    const DW = 0.6;                            // Ausgleich je Spieltag
+    const f = c => c * c + (c === 0 ? Z : 0);
+    const idx = (a, b) => a < b ? a * n + b : b * n + a;
+    function pair(a, b, d, day) {
+      const i = idx(a, b);
+      const c = pc[i];
+      const di = day * n * n + i;
+      const e = dc[di];
+      pc[i] = c + d; dc[di] = e + d;
+      return f(c + d) - f(c) + DW * ((e + d) * (e + d) - e * e);
+    }
+    function trip(t, d) {
+      let a = t[0], b = t[1], c3 = t[2], x;
+      if (a > b) { x = a; a = b; b = x; }
+      if (b > c3) { x = b; b = c3; c3 = x; }
+      if (a > b) { x = a; a = b; b = x; }
+      const k = (a * n + b) * n + c3;
+      const c = tri[k];
+      tri[k] = c + d;
+      return W * (Math.max(0, c + d - 1) - Math.max(0, c - 1));
+    }
+    let cost = 0;
+    for (const rd of rounds) for (const g of rd.groups) {
+      cost += pair(g[0], g[1], 1, rd.day) + pair(g[0], g[2], 1, rd.day) + pair(g[1], g[2], 1, rd.day) + trip(g, 1);
+    }
+    function swap(rd, ga, ia, gb, ib) {
+      const A = rd.groups[ga], B = rd.groups[gb];
+      const x = A[ia], y = B[ib];
+      const a1 = A[(ia + 1) % 3], a2 = A[(ia + 2) % 3], b1 = B[(ib + 1) % 3], b2 = B[(ib + 2) % 3];
+      let d = trip(A, -1) + trip(B, -1);
+      d += pair(x, a1, -1, rd.day) + pair(x, a2, -1, rd.day) + pair(y, b1, -1, rd.day) + pair(y, b2, -1, rd.day);
+      d += pair(y, a1, 1, rd.day) + pair(y, a2, 1, rd.day) + pair(x, b1, 1, rd.day) + pair(x, b2, 1, rd.day);
+      A[ia] = y; B[ib] = x;
+      d += trip(A, 1) + trip(B, 1);
+      return d;
+    }
+    if (G >= 2) {
+      const iters = Math.min(1500000, Math.max(80000, 6000 * R * G));
+      let T = 3, Tend = 0.02;
+      const decay = Math.pow(Tend / T, 1 / iters);
+      for (let it = 0; it < iters; it++, T *= decay) {
+        const rd = rounds[Math.floor(r() * R)];
+        const ga = Math.floor(r() * G);
+        let gb = Math.floor(r() * (G - 1)); if (gb >= ga) gb++;
+        const ia = Math.floor(r() * 3), ib = Math.floor(r() * 3);
+        const d = swap(rd, ga, ia, gb, ib);
+        if (d <= 0 || r() < Math.exp(-d / T)) cost += d;
+        else swap(rd, ga, ia, gb, ib); // zurücktauschen
+      }
+    }
+    rounds.cost = cost;
+    return rounds;
+  }
+
+  // ---------- Tischzuordnung: physische Wechsel gleichmäßig verteilen ----------
+  function permutations(n) {
+    const res = [];
+    const a = [...Array(n).keys()];
+    (function rec(k) {
+      if (k === n) { res.push(a.slice()); return; }
+      for (let i = k; i < n; i++) { [a[k], a[i]] = [a[i], a[k]]; rec(k + 1); [a[k], a[i]] = [a[i], a[k]]; }
+    })(0);
+    return res;
+  }
+  function assignTables(rounds, n) {
+    const last = new Array(n).fill(-1);
+    const moves = new Array(n).fill(0);
+    const G = rounds.length ? rounds[0].groups.length : 0;
+    const perms = G <= 6 ? permutations(G) : null;
+    for (const rd of rounds) {
+      const groups = rd.groups;
+      const costOf = (g, t) => groups[g].reduce((s, p) => s + ((last[p] >= 0 && last[p] !== t) ? 2 * moves[p] + 1 : 0), 0);
+      let bestPerm;
+      if (perms) {
+        let best = Infinity;
+        for (const pm of perms) { // pm[t] = Gruppe an Tisch t
+          let c = 0;
+          for (let t = 0; t < G && c < best; t++) c += costOf(pm[t], t);
+          if (c < best) { best = c; bestPerm = pm; }
+        }
+      } else {
+        bestPerm = new Array(G).fill(-1);
+        const usedG = new Set();
+        for (let t = 0; t < G; t++) {
+          let bg = -1, bc = Infinity;
+          for (let g = 0; g < G; g++) if (!usedG.has(g)) { const c = costOf(g, t); if (c < bc) { bc = c; bg = g; } }
+          usedG.add(bg); bestPerm[t] = bg;
+        }
+      }
+      rd.groups = bestPerm.map(g => groups[g]);
+      rd.groups.forEach((g, t) => g.forEach(p => { if (last[p] >= 0 && last[p] !== t) moves[p]++; last[p] = t; }));
+    }
+    return rounds;
+  }
+
+  // ---------- Öffentliche Planerstellung ----------
+  function planInfo(cfg) {
+    const n = cfg.numPlayers, G = Math.max(0, Math.min(cfg.tables, Math.floor(n / 3)));
+    const R = cfg.days * cfg.roundsPerDay;
+    const games = G * R, seats = 3 * games;
+    const perPlayer = n ? seats / n : 0;
+    const roundMin = (+cfg.avgMinutes || 0) + (+cfg.changeMinutes || 0);
+    const minutes = R * roundMin + Math.max(0, cfg.days - 1) * (+cfg.dayBreakMinutes || 0);
+    // Untergrenze für vollständige Abdeckung: jeder Spieler trifft pro Spiel 2 neue Gegner.
+    const gamesNeeded = Math.ceil((n - 1) / 2);
+    const coverRoundsMin = G ? Math.ceil(gamesNeeded * n / (3 * G)) : Infinity;
+    const g = gcd(n, 3 * G || 1);
+    const equalStep = n / g; // Rundenzahl-Vielfaches für gleiche Spielanzahl
+    return { n, G, R, games, seats, perPlayer, pausesPerRound: n - 3 * G, minutes, roundMin, coverRoundsMin, equalStep, equalGames: G ? (R % equalStep === 0) : true };
+  }
+  function gcd(a, b) { while (b) { [a, b] = [b, a % b]; } return a; }
+
+  function generateSchedule(cfg, pids, seed) {
+    const n = pids.length;
+    const G = Math.min(cfg.tables, Math.floor(n / 3));
+    const days = cfg.days, rpd = cfg.roundsPerDay;
+    const r = rng(seed);
+    let rounds, method;
+    if (G * 3 === n && DESIGNS[n]) {
+      rounds = designSchedule(n, days, rpd, r);
+      method = n === 15 ? 'Kirkman-Tripelsystem KTS(15) – mehrere tripel-disjunkte Auflösungen' : 'Kirkman-Tripelsystem KTS(9) (affine Ebene AG(2,3))';
+    } else {
+      let best = null;
+      const restarts = n <= 30 ? 3 : 1;
+      for (let i = 0; i < restarts; i++) {
+        const cand = annealSchedule(n, G, days, rpd, r);
+        if (!best || cand.cost < best.cost) best = cand;
+      }
+      rounds = best;
+      method = 'Social-Golfer-Heuristik (simuliertes Abkühlen, faire Pausenrotation)';
+    }
+    rounds = rounds.map((rd, k) => ({ groups: rd.groups.map(g => g.slice().sort((a, b) => a - b)), pauses: rd.pauses.slice().sort((a, b) => a - b), day: Math.floor(k / rpd) }));
+    assignTables(rounds, n);
+    return {
+      seed, method, createdAt: Date.now(),
+      rounds: rounds.map((rd, k) => ({
+        day: rd.day, roundInDay: k % rpd,
+        tables: rd.groups.map(g => g.map(i => pids[i])),
+        pauses: rd.pauses.map(i => pids[i])
+      }))
+    };
+  }
+
+  // ---------- Validierung ----------
+  function validateSchedule(sched, pids, cfg) {
+    const n = pids.length, issues = [];
+    const pos = new Map(pids.map((p, i) => [p, i]));
+    const pc = new Map();
+    const games = new Map(pids.map(p => [p, 0]));
+    const pauses = new Map(pids.map(p => [p, 0]));
+    const moves = new Map(pids.map(p => [p, 0]));
+    const lastT = new Map();
+    const tri = new Map();
+    let coverRound = -1, consecPauses = 0, doubleAssign = 0, badSize = 0;
+    const lastPauseRound = new Map();
+    const pk = (a, b) => (pos.get(a) < pos.get(b) ? a + '|' + b : b + '|' + a);
+    const totalPairs = n * (n - 1) / 2;
+    const dayCover = [];
+    let dayPairs = new Set(), curDay = -1;
+    sched.rounds.forEach((rd, k) => {
+      if (rd.day !== curDay) { if (curDay >= 0) dayCover[curDay] = dayPairs.size; dayPairs = new Set(); curDay = rd.day; }
+      const seen = new Set();
+      rd.tables.forEach((t, ti) => {
+        if (t.length !== 3) badSize++;
+        t.forEach(p => {
+          if (seen.has(p)) doubleAssign++; seen.add(p);
+          games.set(p, games.get(p) + 1);
+          if (lastT.has(p) && lastT.get(p) !== ti) moves.set(p, moves.get(p) + 1);
+          lastT.set(p, ti);
+        });
+        for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) {
+          const key = pk(t[i], t[j]);
+          pc.set(key, (pc.get(key) || 0) + 1);
+          dayPairs.add(key);
+        }
+        const tk = t.slice().sort().join('#');
+        tri.set(tk, (tri.get(tk) || 0) + 1);
+      });
+      rd.pauses.forEach(p => {
+        if (seen.has(p)) doubleAssign++; seen.add(p);
+        pauses.set(p, pauses.get(p) + 1);
+        if (lastPauseRound.get(p) === k - 1 && rd.day === (sched.rounds[k - 1] || {}).day) consecPauses++;
+        lastPauseRound.set(p, k);
+      });
+      if (seen.size !== n) doubleAssign += Math.abs(n - seen.size);
+      if (coverRound < 0 && pc.size === totalPairs) coverRound = k;
+    });
+    if (curDay >= 0) dayCover[curDay] = dayPairs.size;
+    const missing = [];
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (!pc.has(pk(pids[i], pids[j]))) missing.push([pids[i], pids[j]]);
+    const hist = {};
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const c = pc.get(pk(pids[i], pids[j])) || 0; hist[c] = (hist[c] || 0) + 1; }
+    const dupTriples = [...tri.values()].filter(c => c > 1).reduce((s, c) => s + c - 1, 0);
+    const gv = [...games.values()], pv = [...pauses.values()], mv = [...moves.values()];
+    const counts = Object.keys(hist).map(Number);
+    const res = {
+      totalPairs, coveredPairs: totalPairs - missing.length, missing, coverRound,
+      dayCover: dayCover.map(c => ({ covered: c, total: totalPairs })),
+      pairMin: Math.min(...counts), pairMax: Math.max(...counts), hist,
+      gamesMin: Math.min(...gv), gamesMax: Math.max(...gv),
+      pausesMin: Math.min(...pv), pausesMax: Math.max(...pv),
+      movesMin: Math.min(...mv), movesMax: Math.max(...mv),
+      dupTriples, consecPauses, doubleAssign, badSize,
+      tableGames: sched.rounds.reduce((s, rd) => s + rd.tables.length, 0),
+      participations: sched.rounds.reduce((s, rd) => s + rd.tables.length * 3, 0),
+      issues
+    };
+    if (doubleAssign) issues.push({ level: 'error', text: `${doubleAssign} Mehrfach- oder Fehlzuweisungen innerhalb einer Runde.` });
+    if (badSize) issues.push({ level: 'error', text: `${badSize} Tische ohne genau drei Spieler.` });
+    if (missing.length) issues.push({ level: 'warn', text: `${missing.length} von ${totalPairs} Begegnungen fehlen im Gesamtplan.` });
+    else issues.push({ level: 'ok', text: `Vollständige Begegnungsabdeckung nach Runde ${coverRound + 1}.` });
+    if (res.gamesMin !== res.gamesMax) issues.push({ level: 'warn', text: `Ungleiche Spielanzahl: ${res.gamesMin}–${res.gamesMax} Spiele je Spieler (Wertung über Strafpunkteschnitt).` });
+    else issues.push({ level: 'ok', text: `Alle Spieler absolvieren genau ${res.gamesMin} Spiele.` });
+    if (dupTriples) issues.push({ level: 'warn', text: `${dupTriples} identische Dreiergruppen wiederholen sich.` });
+    else issues.push({ level: 'ok', text: 'Keine identische Dreiergruppe wiederholt sich.' });
+    if (res.pairMax - res.pairMin > 1 && !missing.length) issues.push({ level: 'warn', text: `Begegnungen je Paar schwanken zwischen ${res.pairMin} und ${res.pairMax}.` });
+    else if (!missing.length) issues.push({ level: 'ok', text: `Begegnungen je Paar gleichmäßig: ${res.pairMin}–${res.pairMax}×.` });
+    if (res.pausesMax > 0) issues.push({ level: res.pausesMax - res.pausesMin > 1 ? 'warn' : 'ok', text: `Pausen je Spieler: ${res.pausesMin}–${res.pausesMax}${consecPauses ? `, ${consecPauses}× zwei Pausen direkt nacheinander` : ''}.` });
+    issues.push({ level: res.movesMax - res.movesMin > 3 ? 'warn' : 'ok', text: `Physische Tischwechsel je Spieler: ${res.movesMin}–${res.movesMax}.` });
+    res.ok = !issues.some(i => i.level === 'error');
+    return res;
+  }
+
+  // ---------- Wertung ----------
+  // season: { participants:[{pid,no}], config, schedule:{rounds}, results:{'r-t':{type,loser}}, closedRounds }
+  function gamesOf(season, opt) {
+    opt = opt || {};
+    const limit = opt.limit == null ? season.schedule.rounds.length : opt.limit;
+    const out = [];
+    const rounds = season.schedule.rounds;
+    for (let r = 0; r < Math.min(limit, rounds.length); r++) {
+      const rd = rounds[r];
+      if (opt.day != null && rd.day !== opt.day) continue;
+      rd.tables.forEach((players, t) => {
+        const res = season.results[r + '-' + t];
+        if (!res) return;
+        out.push({ r, t, day: rd.day, players, loser: res.type === 'durak' ? res.loser : null, draw: res.type === 'draw' });
+      });
+    }
+    return out;
+  }
+
+  function emptyStat(pid) {
+    return { pid, games: 0, losses: 0, draws: 0, wins: 0, points: 0, avg: null, quote: null, seq: [], days: new Set() };
+  }
+  function statsFrom(games, pids) {
+    const m = new Map(pids.map(p => [p, emptyStat(p)]));
+    for (const g of games) for (const p of g.players) {
+      const s = m.get(p); if (!s) continue;
+      s.games++; s.days.add(g.day);
+      if (g.draw) { s.draws++; s.seq.push('D'); }
+      else if (g.loser === p) { s.losses++; s.points++; s.seq.push('L'); }
+      else { s.wins++; s.seq.push('W'); }
+    }
+    for (const s of m.values()) {
+      s.avg = s.games ? s.points / s.games : null;
+      s.quote = s.games ? s.losses / s.games * 100 : null;
+      let cur = 0, best = 0, curL = 0, bestL = 0;
+      for (const x of s.seq) {
+        if (x === 'L') { cur = 0; curL++; bestL = Math.max(bestL, curL); }
+        else { cur++; best = Math.max(best, cur); curL = 0; }
+      }
+      s.bestNoLoss = best; s.worstLossRun = bestL;
+    }
+    return m;
+  }
+  // exakter Vergleich der Schnitte (ohne Rundungsfehler)
+  function cmpAvg(a, b) { return a.points * b.games - b.points * a.games; }
+
+  // Kopf-an-Kopf-Quote innerhalb einer Gruppe: Spiele, in denen mindestens ein weiterer Gruppenspieler am Tisch saß.
+  function h2hQuote(games, pid, group) {
+    let n = 0, l = 0;
+    for (const g of games) {
+      if (!g.players.includes(pid)) continue;
+      if (!g.players.some(q => q !== pid && group.includes(q))) continue;
+      n++; if (g.loser === pid) l++;
+    }
+    return n ? { n, l, q: l / n } : null;
+  }
+
+  function splitBy(group, keyFn) { // aufsteigend sortieren & gleichwertige zusammenfassen; null-Schlüssel => nicht anwendbar
+    const keys = group.map(p => ({ p, k: keyFn(p) }));
+    if (keys.some(x => x.k == null)) return null;
+    keys.sort((a, b) => a.k - b.k);
+    const out = [];
+    for (const x of keys) {
+      const last = out[out.length - 1];
+      if (last && Math.abs(last.k - x.k) < 1e-12) last.ps.push(x.p);
+      else out.push({ k: x.k, ps: [x.p] });
+    }
+    return out.map(o => o.ps);
+  }
+
+  // ctx: { games, lostDays: Map pid->n | null, dayKey: Map pid->string (Teilnahmemuster) }
+  function breakTie(group, ctx, depth) {
+    if (group.length < 2) return [{ ps: group, tb: null }];
+    const result = [];
+    // 1. weniger verlorene Spieltage (nur bei vergleichbarer Spieltagswertung)
+    if (ctx.lostDays && depth === 0) {
+      const same = new Set(group.map(p => ctx.dayKey.get(p))).size === 1;
+      if (same) {
+        const parts = splitBy(group, p => ctx.lostDays.get(p));
+        if (parts && parts.length > 1) {
+          for (const sub of parts) for (const x of breakTie(sub, ctx, 1)) result.push({ ps: x.ps, tb: x.tb || 'Verlorene Spieltage' });
+          return result;
+        }
+      }
+    }
+    // 2. direkter Vergleich (Durak-Quote in gemeinsamen Spielen der punktgleichen Spieler)
+    if (depth < 4) {
+      const parts = splitBy(group, p => { const h = h2hQuote(ctx.games, p, group); return h ? h.q : null; });
+      if (parts && parts.length > 1) {
+        for (const sub of parts) for (const x of breakTie(sub, ctx, depth + 2)) result.push({ ps: x.ps, tb: x.tb || 'Direkter Vergleich' });
+        return result;
+      }
+    }
+    // 3. gemeinsame Platzierung
+    return [{ ps: group, tb: 'Geteilter Platz' }];
+  }
+
+  // Liefert Ranglisteneinträge mit rank (oder null bei 0 Spielen).
+  function rank(stats, ctx, opts) {
+    opts = opts || {};
+    const all = [...stats.values()];
+    const played = all.filter(s => s.games > 0);
+    const blocks = [];
+    if (opts.minGames > 0) {
+      blocks.push(played.filter(s => s.games >= opts.minGames));
+      blocks.push(played.filter(s => s.games < opts.minGames));
+    } else blocks.push(played);
+    const rows = [];
+    let place = 1;
+    blocks.forEach((blk, bi) => {
+      blk.sort((a, b) => cmpAvg(a, b));
+      let i = 0;
+      while (i < blk.length) {
+        let j = i + 1;
+        while (j < blk.length && cmpAvg(blk[i], blk[j]) === 0) j++;
+        const tie = blk.slice(i, j).map(s => s.pid);
+        const parts = tie.length > 1 ? breakTie(tie, ctx, 0) : [{ ps: tie, tb: null }];
+        for (const part of parts) {
+          for (const p of part.ps) rows.push({ pid: p, rank: place, shared: part.ps.length > 1, tb: tie.length > 1 ? part.tb : null, belowMin: bi === 1, s: stats.get(p) });
+          place += part.ps.length;
+        }
+        i = j;
+      }
+    });
+    for (const s of all) if (s.games === 0) rows.push({ pid: s.pid, rank: null, shared: false, tb: null, belowMin: false, s });
+    return rows;
+  }
+
+  function roundsOfDay(season, d) { return season.schedule.rounds.filter(r => r.day === d).length; }
+  function dayStartIndex(season, d) { return season.schedule.rounds.findIndex(r => r.day === d); }
+  function completedDays(season, limit) {
+    const out = [];
+    const L = limit == null ? season.closedRounds : Math.min(limit, season.closedRounds);
+    for (let d = 0; d < season.config.days; d++) {
+      const start = dayStartIndex(season, d);
+      if (start < 0) continue;
+      if (start + roundsOfDay(season, d) <= L) out.push(d);
+    }
+    return out;
+  }
+
+  function dayRanking(season, d, limit) {
+    const pids = season.participants.map(p => p.pid);
+    const games = gamesOf(season, { day: d, limit });
+    const st = statsFrom(games, pids);
+    return rank(st, { games, lostDays: null }, {});
+  }
+
+  // Saisonwertung bis Runde `limit` (exklusiv). live=true: auch Ergebnisse der offenen Runde.
+  function seasonRanking(season, opts) {
+    opts = opts || {};
+    const pids = season.participants.map(p => p.pid);
+    const limit = opts.limit == null ? season.schedule.rounds.length : opts.limit;
+    const games = gamesOf(season, { limit });
+    const st = statsFrom(games, pids);
+    const cdays = completedDays(season, limit);
+    const lostDays = new Map(pids.map(p => [p, 0]));
+    const wonDays = new Map(pids.map(p => [p, 0]));
+    const dayKey = new Map(pids.map(p => [p, '']));
+    const dayRanks = new Map(pids.map(p => [p, []]));
+    for (const d of cdays) {
+      const rows = dayRanking(season, d, limit).filter(r => r.rank != null);
+      if (!rows.length) continue;
+      const worst = Math.max(...rows.map(r => r.rank));
+      for (const r of rows) {
+        if (r.rank === worst && worst > 1) lostDays.set(r.pid, lostDays.get(r.pid) + 1);
+        if (r.rank === 1) wonDays.set(r.pid, wonDays.get(r.pid) + 1);
+        dayKey.set(r.pid, dayKey.get(r.pid) + d + ',');
+        dayRanks.get(r.pid).push({ day: d, rank: r.rank });
+      }
+    }
+    for (const s of st.values()) {
+      s.lostDays = lostDays.get(s.pid); s.wonDays = wonDays.get(s.pid);
+      s.daysPlayed = s.days.size; s.dayRanks = dayRanks.get(s.pid);
+    }
+    const finished = season.closedRounds >= season.schedule.rounds.length;
+    const minGames = (opts.final || finished) ? (+season.config.minGames || 0) : 0;
+    const rows = rank(st, { games, lostDays: cdays.length ? lostDays : null, dayKey }, { minGames });
+    const gm = rows.filter(r => r.s.games > 0).map(r => r.s.games);
+    const maxG = gm.length ? Math.max(...gm) : 0;
+    for (const r of rows) r.gamesDiff = r.s.games - maxG;
+    return { rows, games, stats: st, completedDays: cdays };
+  }
+
+  // Platzierungsverlauf nach jeder abgeschlossenen Runde
+  function rankHistory(season) {
+    const hist = [];
+    for (let k = 1; k <= season.closedRounds; k++) {
+      const { rows } = seasonRanking(season, { limit: k });
+      const m = {};
+      for (const r of rows) m[r.pid] = { rank: r.rank, points: r.s.points, games: r.s.games };
+      hist.push(m);
+    }
+    return hist;
+  }
+
+  // Direkter Vergleich zweier Spieler
+  function headToHead(season, a, b, limit) {
+    const games = gamesOf(season, { limit }).filter(g => g.players.includes(a) && g.players.includes(b));
+    const la = games.filter(g => g.loser === a).length, lb = games.filter(g => g.loser === b).length;
+    const draws = games.filter(g => g.draw).length;
+    return { n: games.length, la, lb, draws, qa: games.length ? la / games.length * 100 : null, qb: games.length ? lb / games.length * 100 : null, games };
+  }
+
+  function pairMatrix(season) {
+    const pids = season.participants.map(p => p.pid);
+    const played = {}, planned = {};
+    const key = (a, b) => a < b ? a + '|' + b : b + '|' + a;
+    season.schedule.rounds.forEach((rd, r) => {
+      rd.tables.forEach((t, ti) => {
+        const done = !!season.results[r + '-' + ti];
+        for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) {
+          const k = key(t[i], t[j]);
+          if (done) played[k] = (played[k] || 0) + 1; else planned[k] = (planned[k] || 0) + 1;
+        }
+      });
+    });
+    const total = pids.length * (pids.length - 1) / 2;
+    let covered = 0;
+    for (let i = 0; i < pids.length; i++) for (let j = i + 1; j < pids.length; j++) if (played[key(pids[i], pids[j])]) covered++;
+    return { played, planned, key, total, covered, pct: total ? covered / total * 100 : 0 };
+  }
+
+  // Runde, nach deren Ergebnis alle Paare begegnet sind (gespielt)
+  function coverageReachedAt(season) {
+    const pids = season.participants.map(p => p.pid);
+    const total = pids.length * (pids.length - 1) / 2;
+    const seen = new Set();
+    const rounds = season.schedule.rounds;
+    for (let r = 0; r < rounds.length; r++) {
+      let complete = true;
+      rounds[r].tables.forEach((t, ti) => {
+        if (!season.results[r + '-' + ti]) { complete = false; return; }
+        for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) seen.add(t[i] < t[j] ? t[i] + '|' + t[j] : t[j] + '|' + t[i]);
+      });
+      if (seen.size === total) return r;
+      if (!complete) return -1;
+    }
+    return -1;
+  }
+
+  // ---------- Auszeichnungen ----------
+  function awards(season, champions) {
+    const { rows } = seasonRanking(season, { final: true });
+    const ranked = rows.filter(r => r.rank != null);
+    if (!ranked.length) return [];
+    const maxBy = (fn) => { const v = Math.max(...ranked.map(fn)); return { v, ps: ranked.filter(r => fn(r) === v).map(r => r.pid) }; };
+    const minBy = (fn, list) => { const L = list || ranked; const v = Math.min(...L.map(fn)); return { v, ps: L.filter(r => fn(r) === v).map(r => r.pid) }; };
+    const out = [];
+    out.push({ id: 'champion', title: 'Durak Champion', desc: 'Gesamtsieger der Saison', winners: champions || ranked.filter(r => r.rank === 1).map(r => r.pid), value: '' });
+    const ub = maxBy(r => r.s.bestNoLoss);
+    out.push({ id: 'unbreakable', title: 'Unbreakable', desc: 'Längste Serie ohne Niederlage', winners: ub.ps, value: ub.v + ' Spiele' });
+    const allDays = ranked.filter(r => r.s.dayRanks.length === season.config.days && r.s.dayRanks.length > 0);
+    if (allDays.length) {
+      const avgDay = r => r.s.dayRanks.reduce((s, x) => s + x.rank, 0) / r.s.dayRanks.length;
+      const c = minBy(avgDay, allDays);
+      out.push({ id: 'consistency', title: 'Consistency Award', desc: 'Beste durchschnittliche Spieltagsplatzierung', winners: c.ps, value: 'Ø Platz ' + fmt(c.v, 1) });
+    }
+    const hist = rankHistory(season);
+    if (hist.length >= 2) {
+      const from = Math.max(0, Math.ceil(hist.length / 4) - 1);
+      const imp = r => {
+        let worst = 0;
+        for (let k = from; k < hist.length; k++) { const x = hist[k][r.pid]; if (x && x.rank) worst = Math.max(worst, x.rank); }
+        return worst ? worst - r.rank : 0;
+      };
+      const cb = maxBy(imp);
+      if (cb.v > 0) out.push({ id: 'comeback', title: 'Comeback King', desc: 'Stärkste Platzierungsverbesserung (ab Runde ' + (from + 1) + ')', winners: cb.ps, value: '+' + cb.v + ' Plätze' });
+    }
+    const dn = maxBy(r => r.s.losses);
+    out.push({ id: 'durak', title: 'Durak of the Night', desc: 'Meiste Niederlagen', winners: dn.ps, value: dn.v + ' Niederlagen' });
+    return out;
+  }
+
+  function champions(season) {
+    if (season.decider && season.decider.winner) return [season.decider.winner];
+    const { rows } = seasonRanking(season, { final: true });
+    return rows.filter(r => r.rank === 1).map(r => r.pid);
+  }
+
+  // ---------- Finanzen (dokumentarisch) ----------
+  function payoutPlan(season, pool) {
+    const dist = (season.config.payoutDist || []).map(Number).filter(x => x > 0);
+    const { rows } = seasonRanking(season, { final: true });
+    const ranked = rows.filter(r => r.rank != null && !r.belowMin);
+    const out = [];
+    let i = 0;
+    while (i < ranked.length) {
+      const rk = ranked[i].rank;
+      const grp = ranked.filter(r => r.rank === rk);
+      let pct = 0;
+      for (let k = 0; k < grp.length; k++) pct += dist[rk - 1 + k] || 0;
+      if (pct > 0) for (const g of grp) out.push({ pid: g.pid, rank: rk, pct: pct / grp.length, amount: Math.round(pool * pct / grp.length) / 100 });
+      i += grp.length;
+    }
+    return out;
+  }
+
+  // ---------- Ewige Tabelle & Rekorde ----------
+  function eternal(seasons) {
+    const m = new Map();
+    const get = pid => { if (!m.has(pid)) m.set(pid, { pid, seasons: 0, games: 0, losses: 0, draws: 0, wins: 0, titles: 0, dayWins: 0, bestRank: null, bestNoLoss: 0 }); return m.get(pid); };
+    const records = [];
+    for (const s of seasons) {
+      const { rows } = seasonRanking(s, { final: true });
+      const champs = champions(s);
+      for (const r of rows) {
+        if (!r.s.games) continue;
+        const e = get(r.pid);
+        e.seasons++; e.games += r.s.games; e.losses += r.s.losses; e.draws += r.s.draws; e.wins += r.s.wins;
+        e.dayWins += r.s.wonDays || 0;
+        if (champs.includes(r.pid)) e.titles++;
+        if (r.rank && (e.bestRank == null || r.rank < e.bestRank)) e.bestRank = r.rank;
+        e.bestNoLoss = Math.max(e.bestNoLoss, r.s.bestNoLoss);
+        records.push({ season: s, pid: r.pid, s: r.s, rank: r.rank });
+      }
+    }
+    const rows = [...m.values()].map(e => ({ ...e, points: e.losses, avg: e.games ? e.losses / e.games : null, quote: e.games ? e.losses / e.games * 100 : null }));
+    rows.sort((a, b) => (b.titles - a.titles) || (a.games && b.games ? a.losses * b.games - b.losses * a.games : 0) || (b.games - a.games));
+    return { rows, records };
+  }
+
+  function fmt(x, d) { return x == null || isNaN(x) ? '–' : Number(x).toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+
+  root.DurakCore = {
+    rng, shuffle, KTS15, kts9, planInfo, generateSchedule, validateSchedule, assignTables,
+    gamesOf, statsFrom, rank, seasonRanking, dayRanking, rankHistory, completedDays, headToHead, pairMatrix,
+    coverageReachedAt, awards, champions, payoutPlan, eternal, fmt, roundsOfDay, dayStartIndex
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function () {
+'use strict';
+// ===================== Basis: Icons, Speicher, Zustand, Helfer =====================
+const C = window.DurakCore;
+const APP_VERSION = '1.0.0';
+const OPEN_ORBIT=true;
+
+const EDITION=document.documentElement.dataset.edition||'quiet';
+const EDITIONS=[
+  {id:'classic',version:'1.0',name:'Classic',description:'Ursprüngliche dunkle Oberfläche mit allen Werkzeugen.',url:'/Durakis/apps/durak/versions/v1-0/'},
+  {id:'quiet',version:'1.1',name:'Quiet Paper',description:'Vereinfachte Oberfläche mit direkter Navigation.',url:'/Durakis/apps/durak/?version=quiet'},
+  {id:'wheel',version:'1.2',name:'Wheel',description:'Quiet Paper mit dem drehbaren ORBIT-Navigationsrad.',url:'/Durakis/apps/durak/versions/v1-2/'},
+  {id:'arcade',version:'1.3.1',name:'Industrial Arcade',description:'Metallrad mit Funken, direkter Navigation und adaptiver Ergebniserfassung.',url:'/Durakis/apps/durak/versions/v1-3/'}
+];
+const EDITION_KEY='durakis-public-odl-selected-edition';
+function editionMenu(){
+  const rows=EDITIONS.map(e=>`<button class="edition-option" data-act="switchEdition" data-edition="${e.id}" ${e.id===EDITION?'disabled aria-current="true"':''}><span><b>V${e.version} · ${e.name}</b><small>${e.description}</small></span><span>${e.id===EDITION?'Aktiv':'Öffnen ›'}</span></button>`).join('');
+  openSheet(`<div class="sh"><h2>App-Version wählen</h2><button class="iconbtn" data-act="closeSheet" aria-label="Schließen">${ic('x')}</button></div><div class="edition-list">${rows}</div><p class="muted">Alle Versionen verwenden dieselben lokalen Turnierdaten. Nur eine Bearbeitungsansicht gleichzeitig nutzen. Für unabhängige Tests ein anderes Browserprofil verwenden.</p>`);
+}
+function editionStartup(){
+  if(!OPEN_ORBIT||new URLSearchParams(location.search).has('view'))return false;
+  try{
+    if(EDITION==='quiet'&&!new URLSearchParams(location.search).has('version')){
+      const e=EDITIONS.find(e=>e.id===localStorage.getItem(EDITION_KEY));
+      if(e&&e.id!=='quiet'){location.replace(e.url);return true;}
+    }
+    localStorage.setItem(EDITION_KEY,EDITION);
+  }catch(e){}
+  return false;
+}
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = C.fmt;
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const pct = (v, d = 1) => v == null ? '–' : fmt(v, d) + ' %';
+const time = ts => ts ? new Date(ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '–';
+const date = ts => ts ? new Date(ts).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '–';
+const dur = min => { min = Math.max(0, Math.round(min)); const h = Math.floor(min / 60), m = min % 60; return h ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min`; };
+const money = v => (Number(v) || 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+
+// ---------- Icons (gezeichnet, keine Emojis – Pi-Display-tauglich) ----------
+const SUIT = {
+  spade: 'M12 2C9.2 5.6 3 8.7 3 13.6a4.5 4.5 0 0 0 7.6 3.3L9.2 22h5.6l-1.4-5.1A4.5 4.5 0 0 0 21 13.6C21 8.7 14.8 5.6 12 2z',
+  heart: 'M12 21s-7.5-4.6-9.6-9.3A5.4 5.4 0 0 1 12 6.1a5.4 5.4 0 0 1 9.6 5.6C19.5 16.4 12 21 12 21z',
+  diamond: 'M12 2l8 10-8 10-8-10z',
+  club: 'M12 2.5a4.2 4.2 0 0 0-3.9 5.8 4.2 4.2 0 1 0 2.6 7.6L9.2 22h5.6l-1.5-6.1a4.2 4.2 0 1 0 2.6-7.6A4.2 4.2 0 0 0 12 2.5z'
+};
+const SUITS = ['spade', 'heart', 'diamond', 'club'];
+const ICON = {
+  live: '<rect x="3" y="5" width="11" height="15" rx="2"/><path d="M14 6.5l5.2 1.4-3.6 13.4-3.9-1"/>',
+  table: '<path d="M4 6h16M4 12h16M4 18h11"/>',
+  day: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  matrix: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  players: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+  deckel: '<circle cx="12" cy="12" r="9"/><path d="M8.5 8.5v7M11 8.5v7M13.5 8.5v7M7 14l9-4"/>',
+  plan: '<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+  finance: '<circle cx="12" cy="12" r="9"/><path d="M15 9.4A3.2 3.2 0 0 0 12 8c-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2a3.2 3.2 0 0 1-3-1.4M12 6.2V8M12 16v1.8"/>',
+  archive: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.2a3 3 0 0 0 3 4M17 6h2.8a3 3 0 0 1-3 4M12 14v4M8 21h8M9 18h6"/>',
+  system: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  camera: '<rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l2-3h4l2 3"/>',
+  down: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  up: '<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
+  home: '<path d="M3 11 12 4l9 7M5 10v10h14V10"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  medal: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>',
+  flame: '<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 5 1-3 1-6 1-9z"/>',
+  wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r=".8"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  next: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  warn: '<path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18v.5"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  swap: '<path d="M7 7h12l-3-3M17 17H5l3 3"/>'
+};
+const ic = (name, cls = '') => SUIT[name]
+  ? `<svg class="i ${cls}" viewBox="0 0 24 24"><path d="${SUIT[name]}"/></svg>`
+  : `<svg class="i s ${cls}" viewBox="0 0 24 24">${ICON[name] || ''}</svg>`;
+const triUp = '<svg class="i" viewBox="0 0 24 24" style="width:10px;height:10px"><path d="M12 5l8 11H4z"/></svg>';
+const triDown = '<svg class="i" viewBox="0 0 24 24" style="width:10px;height:10px"><path d="M12 19 4 8h16z"/></svg>';
+const TROPHY = `<svg class="trophy" viewBox="0 0 120 120"><defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe6a8"/><stop offset=".55" stop-color="#d9a84e"/><stop offset="1" stop-color="#8f6424"/></linearGradient></defs><path fill="url(#tg)" d="M34 14h52v26c0 16-11 29-26 31-15-2-26-15-26-31z"/><path fill="none" stroke="url(#tg)" stroke-width="7" d="M34 22H18c0 14 8 22 18 24M86 22h16c0 14-8 22-18 24"/><path fill="url(#tg)" d="M53 70h14v18H53zM38 92h44l4 14H34z"/><path fill="#fff6" d="M44 20h6v22c0 6 3 11 7 14-8-1-13-8-13-16z"/><path fill="#b4232a" d="M60 28c-2.6 3.4-8 6-8 10.6a4 4 0 0 0 6.6 3L57.4 46h5.2l-1.2-4.4a4 4 0 0 0 6.6-3C68 34 62.6 31.4 60 28z"/></svg>`;
+
+// ---------- Avatare ----------
+const AV_COLORS = ['#b4232a', '#a77a2a', '#2e7d57', '#2f5ea8', '#5b6273', '#6d3a94'];
+function initials(name) { return String(name || '?').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase(); }
+function avatar(p, size = 44, extra = '') {
+  if (!p) return `<span class="av" style="--s:${size}px"></span>`;
+  if (p.photo) return `<span class="av ${extra}" style="--s:${size}px"><img src="${p.photo}" alt=""></span>`;
+  const a = p.avatar || { suit: 'spade', color: AV_COLORS[0] };
+  const showIni = size >= 40;
+  return `<span class="av ${showIni ? 'has-ini' : ''} ${extra}" style="--s:${size}px;--c:${esc(a.color)}"><svg viewBox="0 0 24 24"><path d="${SUIT[a.suit] || SUIT.spade}"/></svg>${showIni ? `<span class="ini">${esc(initials(p.name))}</span>` : ''}</span>`;
+}
+
+// ---------- Speicher: IndexedDB mit localStorage-Rückfall ----------
+const DB = {
+  db: null, mode: 'indexeddb',
+  open() {
+    return new Promise(res => {
+      let rq;
+      try { rq = indexedDB.open('durakis-public-league', 1); } catch (e) { this.mode = 'localstorage'; return res(); }
+      rq.onupgradeneeded = () => { const d = rq.result; ['players', 'seasons'].forEach(n => d.createObjectStore(n, { keyPath: 'id' })); d.createObjectStore('meta', { keyPath: 'key' }); };
+      rq.onsuccess = () => { this.db = rq.result; res(); };
+      rq.onerror = () => { this.mode = 'localstorage'; res(); };
+      rq.onblocked = () => { this.mode = 'localstorage'; res(); };
+    });
+  },
+  _ls(store) { try { return JSON.parse(localStorage.getItem('durakis-public-odl-' + store) || '{}'); } catch (e) { return {}; } },
+  _lsw(store, o) { localStorage.setItem('durakis-public-odl-' + store, JSON.stringify(o)); },
+  all(store) {
+    if (this.mode !== 'indexeddb') return Promise.resolve(Object.values(this._ls(store)));
+    return new Promise((res, rej) => { const rq = this.db.transaction(store).objectStore(store).getAll(); rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error); });
+  },
+  put(store, obj) {
+    if (this.mode !== 'indexeddb') { const o = this._ls(store); o[obj.id || obj.key] = obj; this._lsw(store, o); return Promise.resolve(); }
+    return new Promise((res, rej) => { const tx = this.db.transaction(store, 'readwrite'); tx.objectStore(store).put(obj); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); });
+  },
+  del(store, key) {
+    if (this.mode !== 'indexeddb') { const o = this._ls(store); delete o[key]; this._lsw(store, o); return Promise.resolve(); }
+    return new Promise((res, rej) => { const tx = this.db.transaction(store, 'readwrite'); tx.objectStore(store).delete(key); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); });
+  },
+  clear(store) {
+    if (this.mode !== 'indexeddb') { this._lsw(store, {}); return Promise.resolve(); }
+    return new Promise((res, rej) => { const tx = this.db.transaction(store, 'readwrite'); tx.objectStore(store).clear(); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); });
+  }
+};
+
+// ---------- Zustand ----------
+const st = {
+  players: new Map(), seasons: new Map(),
+  meta: { key: 'meta', activeSeasonId: null, wlan: false, viewSeasonId: null },
+  view: 'home', args: {}, saved: null, saveErr: null, wlanOk: null,
+  prevRanks: null, sheet: null, toast: null
+};
+const season = () => st.seasons.get(st.meta.activeSeasonId) || null;
+const P = pid => st.players.get(pid) || { id: pid, name: 'Unbekannt' };
+const numOf = (s, pid) => { const x = s.participants.find(p => p.pid === pid); return x ? x.no : '?'; };
+const pname = pid => esc(P(pid).name);
+const NO = (s, pid, big) => `<span class="no ${big ? 'big' : ''}">${numOf(s, pid)}</span>`;
+const totalRounds = s => s.schedule ? s.schedule.rounds.length : 0;
+const isFinished = s => s && s.schedule && s.closedRounds >= totalRounds(s);
+const curRound = s => s?.schedule?.rounds?.[s.closedRounds] || null;
+const roundComplete = (s, r) => s.schedule.rounds[r].tables.every((_, t) => s.results[r + '-' + t]);
+
+async function saveMeta() { try { await DB.put('meta', st.meta); } catch (e) { saveFail(e); } }
+async function savePlayer(p) { try { await DB.put('players', p); markSaved(); } catch (e) { saveFail(e); } }
+async function saveSeason(s) {
+  s.updatedAt = Date.now();
+  try {
+    await DB.put('seasons', s);
+    markSaved();
+  } catch (e) { saveFail(e); }
+  try { if (s.id === st.meta.activeSeasonId) localStorage.setItem('durakis-public-odl-mirror', JSON.stringify(s)); } catch (e) { /* Spiegel optional */ }
+  pushSnapshot(s);
+}
+function markSaved() { st.saved = Date.now(); st.saveErr = null; const el = $('#saveState'); if (el) { el.className = 'save'; el.innerHTML = `${ic('check')} gespeichert ${time(st.saved)}`; } }
+function saveFail(e) { st.saveErr = String(e && e.message || e); const el = $('#saveState'); if (el) { el.className = 'save err'; el.textContent = 'Speicherfehler – bitte Backup exportieren'; } console.error(e); }
+function log(s, type, data) { (s.log = s.log || []).push({ ts: Date.now(), type, ...data }); if (s.log.length > 2000) s.log.splice(0, s.log.length - 2000); }
+
+// ---------- Optionale WLAN-Anzeige (nur wenn über server.py ausgeliefert) ----------
+let snapTimer = null;
+function pushSnapshot(s) {
+  if (OPEN_ORBIT || !st.meta.wlan || !s || !s.schedule || s.id !== st.meta.activeSeasonId) return;
+  clearTimeout(snapTimer);
+  snapTimer = setTimeout(() => {
+    try {
+      const body = JSON.stringify(snapshot(s));
+      offlineRequest('api/snapshot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })
+        .then(r => { st.wlanOk = r.ok; }).catch(() => { st.wlanOk = false; });
+    } catch (e) { st.wlanOk = false; }
+  }, 300);
+}
+function snapshot(s) {
+  const { rows } = C.seasonRanking(s);
+  const rd = curRound(s);
+  return {
+    ts: Date.now(), season: s.name, status: s.status, day: rd ? rd.day + 1 : s.config.days, days: s.config.days,
+    round: rd ? rd.roundInDay + 1 : s.config.roundsPerDay, roundsPerDay: s.config.roundsPerDay, closed: s.closedRounds, total: totalRounds(s),
+    rows: rows.map(r => ({ rank: r.rank, no: numOf(s, r.pid), name: P(r.pid).name, games: r.s.games, points: r.s.points, avg: r.s.avg, quote: r.s.quote, flag: r.gamesDiff ? r.gamesDiff : 0 })),
+    tables: rd ? rd.tables.map((t, i) => ({ t: i + 1, players: t.map(pid => ({ no: numOf(s, pid), name: P(pid).name })), done: !!s.results[s.closedRounds + '-' + i] })) : [],
+    pauses: rd ? rd.pauses.map(pid => ({ no: numOf(s, pid), name: P(pid).name })) : []
+  };
+}
+
+// ---------- UI-Helfer ----------
+function toast(msg, action) {
+  st.toast = { msg, action, id: uid() };
+  const id = st.toast.id;
+  renderToast();
+  setTimeout(() => { if (st.toast && st.toast.id === id) { st.toast = null; renderToast(); } }, action ? 6500 : 2800);
+}
+function renderToast() {
+  let el = $('#toast');
+  if (!st.toast) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); }
+  el.className = 'toast';
+  el.innerHTML = `<span>${st.toast.msg}</span>${st.toast.action ? `<button class="btn sm" data-act="toastAction">${ic('undo')} ${esc(st.toast.action.label)}</button>` : ''}`;
+}
+function openSheet(html) { st.sheet = html; renderSheet(); }
+function closeSheet() { st.sheet = null; renderSheet(); }
+function renderSheet() {
+  let el = $('#sheet');
+  if (!st.sheet) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'sheet'; document.body.appendChild(el); }
+  el.innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet" data-stop="1">${st.sheet}</div></div>`;
+}
+function confirmSheet(title, text, okLabel, onOk, danger) {
+  window.__confirm = onOk;
+  openSheet(`<div class="sh"><h2>${esc(title)}</h2><button class="iconbtn" data-act="closeSheet">${ic('x')}</button></div>
+    <p class="muted" style="line-height:1.5">${text}</p>
+    <div class="row" style="margin-top:20px"><button class="btn grow" data-act="closeSheet">Abbrechen</button><button class="btn ${danger ? 'danger' : 'primary'} grow" data-act="confirmOk">${esc(okLabel)}</button></div>`);
+}
+function download(name, text, type) {
+  const blob = new Blob([text], { type: type || 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+const slug = s => String(s || 'saison').toLowerCase().replace(/[^a-z0-9äöüß]+/gi, '-').replace(/^-|-$/g, '');
+function resizeImage(file, max = 320) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const side = Math.min(img.width, img.height);
+        const cv = document.createElement('canvas');
+        cv.width = cv.height = Math.min(max, side);
+        const ctx = cv.getContext('2d');
+        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, cv.width, cv.height);
+        res(cv.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = rej; img.src = fr.result;
+    };
+    fr.onerror = rej; fr.readAsDataURL(file);
+  });
+}
+
+// ===================== Shell, Navigation, Start & Saisonaufbau =====================
+const VIEWS = {};
+function navItems(s) {
+  const running = s && s.status !== 'setup';
+  const items = [];
+  if (!s) items.push(['home', 'Start', 'home']);
+  if (s && s.status === 'setup') items.push(['setup', 'Aufbau', 'plan']);
+  if (running) {
+    items.push(['live', 'Live', 'live'], ['table', 'Tabelle', 'table'], ['day', 'Spieltag', 'day'], ['matrix', 'Matrix', 'matrix'], ['deckel', 'Deckel', 'deckel'], ['players', 'Spieler', 'players'], ['plan', 'Plan', 'plan']);
+    if (s.config.financeEnabled) items.push(['finance', 'Finanzen', 'finance']);
+    if (isFinished(s)) items.splice(1, 0, ['finale', 'Finale', 'archive']);
+  } else items.push(['players', 'Spieler', 'players']);
+  items.push(['archive', 'Archiv', 'medal'], ['system', 'System', 'system']);
+  return items;
+}
+function topContext(s) {
+  if (!s) return `<span class="pill">Keine aktive Saison</span>`;
+  if (s.status === 'setup') return `<span class="pill gold">${esc(s.name)}</span><span class="pill">Saisonaufbau</span>`;
+  const rd = curRound(s);
+  const st2 = rd ? `Spieltag ${rd.day + 1} · Runde ${rd.roundInDay + 1}/${s.config.roundsPerDay}` : 'Saison abgeschlossen';
+  return `<span class="pill gold">${esc(s.name)}</span><span class="pill ${rd ? 'red' : 'green'}">${st2}</span>`;
+}
+let lastView = null;
+function render() {
+  const s = season();
+  // Ansicht absichern
+  const allowed = navItems(s).map(x => x[0]).concat(['profile', 'seasonView']);
+  if (!allowed.includes(st.view)) st.view = s ? (s.status === 'setup' ? 'setup' : (isFinished(s) ? 'finale' : 'live')) : 'home';
+  const main = $('#main');
+  const keepScroll = main && lastView === st.view + JSON.stringify(st.args) ? main.scrollTop : 0;
+  const flip = captureFlip();
+  let body;
+  try { body = VIEWS[st.view](s, st.args); }
+  catch (e) { console.error(e); body = `<div class="card"><h2>Fehler in der Ansicht</h2><p class="muted">${esc(e.message)}</p></div>`; }
+  const nav = navItems(s).map(([k, l, i]) => `<button class="${st.view === k || (st.view === 'profile' && k === 'players') ? 'on' : ''}" data-nav="${k}">${ic(i)}<span>${l}</span>${k === 'deckel' && s ? deckelBadge(s) : ''}</button>`).join('');
+  $('#app').innerHTML = `
+  <header class="top">
+    <a class="orbit-return" href="/Durakis/" aria-label="Zurück zu OPEN ORBIT">← ORBIT</a><div class="logo"><span class="mark"><svg viewBox="0 0 24 24"><path d="${SUIT.spade}"/></svg></span><span class="txt">Orbit Durak<small>League</small></span></div>
+    <div class="ctx">${topContext(s)}</div>
+    <span id="saveState" class="save ${st.saveErr ? 'err' : ''}">${st.saveErr ? 'Speicherfehler' : st.saved ? ic('check') + ' gespeichert ' + time(st.saved) : (DB.mode === 'indexeddb' ? 'lokal gespeichert' : 'Speicher: localStorage')}</span>
+    ${st.meta.wlan ? `<span class="pill ${st.wlanOk ? 'green' : ''}" title="WLAN-Anzeige">${ic('wifi')}</span>` : ''}
+    <button class="edition-toggle" data-act="editionMenu" aria-label="App-Version auswählen">V1.0 ▾</button>
+    <button class="iconbtn" data-act="fullscreen" title="Vollbild">${ic('full')}</button>
+  </header>
+  <nav class="rail">${nav}</nav>
+  <main id="main">${body}</main>`;
+  applyFlip(flip);
+  const m = $('#main');
+  if (keepScroll) { m.style.scrollBehavior = 'auto'; m.scrollTop = keepScroll; m.style.scrollBehavior = ''; }
+  lastView = st.view + JSON.stringify(st.args);
+  if (VIEWS[st.view].after) VIEWS[st.view].after(s, st.args);
+}
+function go(view, args) { st.view = view; st.args = args || {}; lastView = null; render(); }
+
+// FLIP-Animation für Ranglisten
+function captureFlip() { const m = new Map(); $$('[data-flip]').forEach(el => m.set(el.dataset.flip, el.getBoundingClientRect().top)); return m; }
+function applyFlip(m) {
+  if (!m.size) return;
+  $$('[data-flip]').forEach(el => {
+    const old = m.get(el.dataset.flip); if (old == null) return;
+    const dy = old - el.getBoundingClientRect().top;
+    if (Math.abs(dy) < 2) return;
+    el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  });
+}
+
+// ---------- Start ----------
+VIEWS.home = () => {
+  const finished = [...st.seasons.values()].filter(x => x.status === 'archived' || x.status === 'finished').length;
+  return `<div class="stack">
+  <section class="homehero">
+    <div class="suits">${ic('spade', 'gold')}${ic('heart', 'red')}${ic('club', 'gold')}${ic('diamond', 'red')}</div>
+    <div class="eyebrow">Ligaverwaltung für echte Karten</div>
+    <h1 style="margin:10px 0 12px">Orbit Durak League</h1>
+    <p class="muted" style="max-width:620px;margin:0 auto 26px;line-height:1.55">Spielplan nach Kirkman-Tripelsystemen, Strafpunktwertung, Live-Tabelle und Bierdeckel-Abgleich. Eine Station, kein Internet, keine Konten.</p>
+    <div class="row wrap" style="justify-content:center">
+      <button class="btn primary big" data-act="newSeason">${ic('plus')} Neue Saison</button>
+      <button class="btn big" data-nav="archive">${ic('medal')} Archiv (${finished})</button>
+    </div>
+  </section>
+  <div class="grid g3">
+    <div class="card flat"><div class="eyebrow">Spieler</div><div class="kpi" style="background:none;border:0;padding:8px 0"><div class="v">${st.players.size}</div><div class="l">gespeicherte Profile</div></div><button class="btn sm" data-nav="players">Profile verwalten</button></div>
+    <div class="card flat"><div class="eyebrow">Saisons</div><div class="kpi" style="background:none;border:0;padding:8px 0"><div class="v">${finished}</div><div class="l">abgeschlossen</div></div><button class="btn sm" data-nav="archive">Ewige Tabelle</button></div>
+    <div class="card flat"><div class="eyebrow">Datensicherung</div><p class="muted" style="margin:10px 0 14px;font-size:14px">Backup als JSON-Datei exportieren oder wiederherstellen.</p><button class="btn sm" data-nav="system">${ic('down')} Sicherung</button></div>
+  </div></div>`;
+};
+
+function newSeasonObj() {
+  return {
+    id: uid(), name: 'Saison ' + new Date().getFullYear(), status: 'setup', step: 'config', createdAt: Date.now(),
+    config: { numPlayers: 15, days: 2, roundsPerDay: 10, tables: 5, avgMinutes: 8, changeMinutes: 2, dayBreakMinutes: 15, minGames: null, financeEnabled: false, fee: 10, payoutDist: [50, 30, 20], deciderRule: 'Entscheidungsspiel der punktgleichen Spieler an einem Tisch: Wer nicht Durak wird, gewinnt; bei drei Spielern wird ohne den ersten Nicht-Durak wiederholt, bis ein Sieger feststeht.' },
+    participants: [], schedule: null, validation: null, results: {}, closedRounds: 0, roundTimes: [], bierdeckel: {},
+    finance: { payments: {}, payouts: {} }, decider: null, log: []
+  };
+}
+function suggestedMin(s) { const i = C.planInfo(cfgFor(s)); return Math.floor(Math.floor(i.perPlayer) * 0.75); }
+function cfgFor(s) { const c = s.config; return { ...c, numPlayers: s.status === 'setup' && s.step !== 'config' && s.participants.length ? s.participants.length : c.numPlayers }; }
+
+// ---------- Saisonaufbau ----------
+VIEWS.setup = (s) => {
+  const steps = [['config', '1 · Konfiguration'], ['register', '2 · Registrierung'], ['plan', '3 · Spielplan']];
+  const head = `<div class="row wrap between" style="margin-bottom:18px"><div><div class="eyebrow">Neue Saison</div><h1>${esc(s.name)}</h1></div>
+    <div class="seg">${steps.map(([k, l]) => `<button class="${s.step === k ? 'on' : ''}" data-act="setupStep" data-step="${k}">${l}</button>`).join('')}</div></div>`;
+  if (s.step === 'register') return head + regView(s);
+  if (s.step === 'plan') return head + planSetupView(s);
+  return head + configView(s);
+};
+
+function numField(key, label, val, min, max, hint) {
+  return `<div class="field"><label>${label}</label><input type="number" inputmode="numeric" min="${min}" max="${max}" data-cfg="${key}" value="${val == null ? '' : val}">${hint ? `<span class="hint">${hint}</span>` : ''}</div>`;
+}
+function configView(s) {
+  const c = s.config;
+  return `<div class="grid g2">
+  <div class="card"><h2>Parameter</h2>
+    <div class="stack">
+      <div class="field"><label>Name der Saison</label><input data-cfg="name" value="${esc(s.name)}" maxlength="60"></div>
+      <div class="grid g2">
+        ${numField('numPlayers', 'Teilnehmer', c.numPlayers, 3, 60)}
+        ${numField('tables', 'Spieltische', c.tables, 1, 20)}
+        ${numField('days', 'Spieltage', c.days, 1, 10)}
+        ${numField('roundsPerDay', 'Runden je Spieltag', c.roundsPerDay, 1, 40)}
+        ${numField('avgMinutes', 'Ø Spieldauer (min)', c.avgMinutes, 1, 90)}
+        ${numField('changeMinutes', 'Tischwechsel (min)', c.changeMinutes, 0, 30)}
+        ${numField('dayBreakMinutes', 'Pause zw. Spieltagen (min)', c.dayBreakMinutes, 0, 120)}
+        ${numField('minGames', 'Mindestspielanzahl', c.minGames == null ? '' : c.minGames, 0, 200, 'leer = Vorschlag ' + suggestedMin(s))}
+      </div>
+      <div class="muted" style="font-size:14px;line-height:1.5">Fest: 3 Spieler pro Tisch, 1 vollständiges Kartenspiel je Tisch und Spielrunde.</div>
+    </div>
+  </div>
+  <div class="stack">
+    <div class="card" id="cfgInfo">${cfgInfo(s)}</div>
+    <div class="card"><h2>Finanzen (optional)</h2>
+      <div class="toggle"><div><b>Finanzübersicht aktivieren</b><div class="muted" style="font-size:13px">rein dokumentarisch, ohne Einfluss auf Wertung</div></div><button class="sw ${c.financeEnabled ? 'on' : ''}" data-act="toggleFinance"></button></div>
+      ${c.financeEnabled ? `<div class="grid g2">
+        <div class="field"><label>Teilnahmegebühr (€)</label><input type="number" inputmode="decimal" step="0.5" min="0" data-cfg="fee" value="${c.fee}"></div>
+        <div class="field"><label>Gewinnverteilung (% je Platz)</label><input data-cfg="payoutDist" value="${esc((c.payoutDist || []).join(' / '))}" placeholder="50 / 30 / 20"><span class="hint">Summe: <b id="distSum">${(c.payoutDist || []).reduce((a, b) => a + (+b || 0), 0)}</b> %</span></div>
+      </div>` : ''}
+    </div>
+    <button class="btn primary big block" data-act="setupStep" data-step="register">Weiter zur Registrierung ${ic('next')}</button>
+  </div></div>`;
+}
+function cfgInfo(s) {
+  const i = C.planInfo(cfgFor(s));
+  const c = s.config;
+  const warn = [];
+  if (c.numPlayers < 3) warn.push('Mindestens 3 Teilnehmer erforderlich.');
+  if (i.G < Math.floor(c.numPlayers / 3)) warn.push(`Nur ${i.G} Tische für ${Math.floor(c.numPlayers / 3)} mögliche Dreiergruppen – zusätzliche Pausen.`);
+  if (i.R < i.coverRoundsMin) warn.push(`Für vollständige Begegnungsabdeckung sind mindestens ${i.coverRoundsMin} Runden nötig.`);
+  if (!i.equalGames) warn.push(`Ungleiche Spielanzahl. Gleich viele Spiele bei einer Gesamtrundenzahl als Vielfaches von ${i.equalStep}.`);
+  if (c.numPlayers % 3) warn.push(`${c.numPlayers} ist nicht durch 3 teilbar: ${i.pausesPerRound} Pause(n) je Runde, fair rotiert.`);
+  return `<h2>Vorschau</h2><div class="kpis">
+    <div class="kpi"><div class="v">${i.games}</div><div class="l">Spiele gesamt</div></div>
+    <div class="kpi"><div class="v">${i.seats}</div><div class="l">Spielerteilnahmen</div></div>
+    <div class="kpi"><div class="v">${i.R}</div><div class="l">Runden gesamt</div></div>
+    <div class="kpi"><div class="v">${fmt(i.perPlayer, i.perPlayer % 1 ? 1 : 0)}</div><div class="l">Spiele je Spieler</div></div>
+    <div class="kpi"><div class="v">${i.G}</div><div class="l">Tische je Runde</div></div>
+    <div class="kpi"><div class="v" style="font-size:22px">${dur(i.minutes)}</div><div class="l">geschätzte Dauer</div></div>
+  </div>
+  <ul class="issues" style="margin-top:14px">${warn.length ? warn.map(w => `<li><span class="dot warn"></span><span>${w}</span></li>`).join('') : `<li><span class="dot ok"></span><span>Konfiguration ohne Auffälligkeiten. Vollständige Abdeckung ab ${i.coverRoundsMin} Runden möglich.</span></li>`}</ul>`;
+}
+
+// ---------- Registrierung ----------
+st.reg = null;
+function freshReg() { return { name: '', photo: null, avatar: { suit: SUITS[Math.floor(Math.random() * 4)], color: AV_COLORS[Math.floor(Math.random() * AV_COLORS.length)] } }; }
+function regView(s) {
+  if (!st.reg) st.reg = freshReg();
+  const r = st.reg;
+  const target = s.config.numPlayers;
+  const n = s.participants.length;
+  const inSeason = new Set(s.participants.map(p => p.pid));
+  const known = [...st.players.values()].filter(p => !inSeason.has(p.id)).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  const full = n >= target;
+  return `<div class="grid g2">
+  <div class="card">
+    <div class="row between"><h2 style="margin:0">Spieler ${Math.min(n + 1, target)} von ${target}</h2><span class="pill ${full ? 'green' : 'gold'}">${n}/${target}</span></div>
+    <div class="progress" style="margin:14px 0 18px"><i style="width:${Math.min(100, n / target * 100)}%"></i></div>
+    ${full ? `<div class="empty" style="padding:24px 0">Alle ${target} Plätze sind belegt.<br><br><button class="btn primary big" data-act="setupStep" data-step="plan">Spielplan erstellen ${ic('next')}</button></div>` : `
+    <form id="regForm" class="stack" autocomplete="off">
+      <div class="row" style="gap:18px">
+        <label class="row" style="flex-direction:column;gap:6px;cursor:pointer">
+          ${r.photo ? avatar({ photo: r.photo }, 96) : avatar({ name: r.name || '?', avatar: r.avatar }, 96)}
+          <span class="btn sm">${ic('camera')} Foto</span>
+          <input type="file" accept="image/*" capture="user" id="regPhoto" hidden>
+        </label>
+        <div class="field grow"><label>Spielername / Spitzname</label><input id="regName" value="${esc(r.name)}" maxlength="28" placeholder="z. B. Kartenhai" enterkeyhint="done">
+          <span class="hint">Erhält die Spielernummer <b class="gold">${n + 1}</b> – bitte auf den Bierdeckel schreiben.</span></div>
+      </div>
+      <div class="field"><label>Avatar</label><div class="avpick">${SUITS.flatMap(su => AV_COLORS.slice(0, 4).map(co => `<button type="button" class="${!r.photo && r.avatar.suit === su && r.avatar.color === co ? 'on' : ''}" data-act="pickAv" data-suit="${su}" data-color="${co}">${avatar({ name: r.name || ' ', avatar: { suit: su, color: co } }, 40)}</button>`)).join('')}</div></div>
+      ${r.photo ? `<button type="button" class="btn sm ghost" data-act="dropPhoto">${ic('x')} Foto entfernen</button>` : ''}
+      <button class="btn primary big block" type="submit">${ic('plus')} Registrieren</button>
+    </form>`}
+  </div>
+  <div class="stack">
+    <div class="card"><h2>Registriert</h2>${n ? `<div class="reglist">${s.participants.map(p => `<span class="chip"><span class="no">${p.no}</span>${avatar(P(p.pid), 32)}${pname(p.pid)}<button class="iconbtn" style="width:32px;height:32px" data-act="unregister" data-pid="${p.pid}" title="entfernen">${ic('x')}</button></span>`).join('')}</div>` : '<div class="muted">Noch niemand registriert.</div>'}</div>
+    ${known.length && !full ? `<div class="card"><h2>Bekannte Profile</h2><p class="muted" style="margin-top:-6px;font-size:14px">Antippen übernimmt das gespeicherte Profil.</p><div class="reglist">${known.map(p => `<button class="chip add" data-act="regKnown" data-pid="${p.id}">${avatar(p, 32)}${esc(p.name)}</button>`).join('')}</div></div>` : ''}
+    ${n >= 3 && !full ? `<button class="btn big block" data-act="setupStep" data-step="plan">Mit ${n} Spielern fortfahren ${ic('next')}</button>` : ''}
+  </div></div>`;
+}
+VIEWS.setup.after = (s) => { if (s && s.step === 'register') { const i = $('#regName'); if (i && !('ontouchstart' in window)) i.focus(); } };
+
+async function registerPlayer(s, pid) {
+  if (s.participants.some(p => p.pid === pid)) return;
+  if (s.participants.length >= s.config.numPlayers) { toast('Alle Plätze sind belegt.'); return; }
+  const no = (s.participants.reduce((m, p) => Math.max(m, p.no), 0)) + 1;
+  s.participants.push({ pid, no });
+  s.schedule = null; s.validation = null;
+  await saveSeason(s);
+}
+
+// ---------- Spielplan-Schritt ----------
+function planSetupView(s) {
+  if (s.participants.length < 3) return `<div class="card empty">Mindestens drei registrierte Spieler erforderlich.<br><br><button class="btn" data-act="setupStep" data-step="register">Zur Registrierung</button></div>`;
+  if (!s.schedule) return `<div class="card empty" id="genBox"><div class="suits">${ic('spade', 'gold')}${ic('heart', 'red')}${ic('club', 'gold')}</div><h2>Spielplan wird berechnet …</h2><p class="muted">Kirkman-Tripelsystem bzw. Social-Golfer-Optimierung</p></div>`;
+  const v = s.validation;
+  const info = C.planInfo(cfgFor(s));
+  return `<div class="grid g2">
+    <div class="stack">
+      <div class="card"><h2>Validierung</h2>
+        <div class="kpis" style="margin-bottom:12px">
+          <div class="kpi"><div class="v">${v.tableGames}</div><div class="l">Tischergebnisse</div></div>
+          <div class="kpi"><div class="v">${v.participations}</div><div class="l">Teilnahmen</div></div>
+          <div class="kpi"><div class="v">${v.coveredPairs}/${v.totalPairs}</div><div class="l">Begegnungen</div></div>
+          <div class="kpi"><div class="v">${v.coverRound >= 0 ? 'R ' + (v.coverRound + 1) : '–'}</div><div class="l">Abdeckung komplett</div></div>
+        </div>
+        <ul class="issues">${v.issues.map(x => `<li><span class="dot ${x.level}"></span><span>${x.text}</span></li>`).join('')}</ul>
+        ${v.missing.length ? `<details style="margin-top:10px"><summary class="muted">Fehlende Begegnungen (${v.missing.length})</summary><div class="reglist" style="margin-top:10px">${v.missing.slice(0, 60).map(([a, b]) => `<span class="chip">${NO(s, a)} ${pname(a)} – ${NO(s, b)} ${pname(b)}</span>`).join('')}</div></details>` : ''}
+        <p class="muted" style="font-size:13px;margin:12px 0 0">Verfahren: ${esc(s.schedule.method)} · Paarhäufigkeit: ${Object.entries(v.hist).map(([k, c]) => `${c}× ${k}`).join(', ')}</p>
+        ${v.dayCover.length > 1 ? `<p class="muted" style="font-size:13px;margin:6px 0 0">Abdeckung je Spieltag: ${v.dayCover.map((d, i) => `ST ${i + 1}: ${d.covered}/${d.total}`).join(' · ')}</p>` : ''}
+      </div>
+      <div class="card"><h2>Ablauf</h2>
+        <div class="kpis"><div class="kpi"><div class="v" style="font-size:22px">${dur(info.minutes)}</div><div class="l">geschätzte Dauer</div></div>
+        <div class="kpi"><div class="v">${s.config.minGames == null ? suggestedMin(s) : s.config.minGames}</div><div class="l">Mindestspiele</div></div></div>
+        <div class="row wrap" style="margin-top:16px">
+          <button class="btn" data-act="regen">${ic('swap')} Neu berechnen</button>
+          <button class="btn primary big grow" data-act="startSeason" ${v.ok ? '' : 'disabled'}>${ic('next')} Saison starten</button>
+        </div>
+      </div>
+    </div>
+    <div class="card"><h2>Spielplan</h2>${planList(s, { compact: true })}</div>
+  </div>`;
+}
+VIEWS.setup.after = ((prev) => (s, a) => {
+  prev(s, a);
+  if (s && s.step === 'plan' && !s.schedule && s.participants.length >= 3) setTimeout(() => generatePlan(s), 60);
+})(VIEWS.setup.after);
+
+async function generatePlan(s, seed) {
+  const pids = s.participants.slice().sort((a, b) => a.no - b.no).map(p => p.pid);
+  const cfg = cfgFor(s);
+  s.schedule = C.generateSchedule(cfg, pids, seed || ((Date.now() ^ (Math.random() * 1e9)) >>> 0));
+  s.validation = C.validateSchedule(s.schedule, pids, cfg);
+  await saveSeason(s);
+  if (st.view === 'setup') render();
+}
+
+function planList(s, opt) {
+  opt = opt || {};
+  const rounds = s.schedule.rounds;
+  let html = '', day = -1;
+  rounds.forEach((rd, r) => {
+    if (rd.day !== day) { day = rd.day; html += `<h3 class="eyebrow" style="margin:18px 0 8px">Spieltag ${day + 1}</h3>`; }
+    const closed = r < s.closedRounds, current = r === s.closedRounds && s.status !== 'setup';
+    html += `<div class="card flat" style="padding:12px;margin-bottom:8px;${current ? 'border-color:var(--red)' : ''}">
+      <div class="row between" style="margin-bottom:8px"><b>Runde ${rd.roundInDay + 1}</b><span class="muted" style="font-size:12px">${closed ? 'abgeschlossen' : current ? 'läuft' : s.status === 'setup' ? '' : 'geplant'}</span></div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(${opt.compact ? 150 : 210}px,1fr));gap:8px">
+      ${rd.tables.map((t, ti) => {
+        const res = s.results[r + '-' + ti];
+        const editable = s.status !== 'setup' && r <= s.closedRounds && s.status !== 'archived';
+        return `<${editable ? 'button' : 'div'} class="kpi" style="padding:8px 10px;text-align:left" ${editable ? `data-act="editResult" data-r="${r}" data-t="${ti}"` : ''}>
+          <div class="muted" style="font-size:11px;font-weight:800;letter-spacing:.1em">TISCH ${ti + 1}${res ? (res.type === 'draw' ? ' · <span style="color:#8fb7ef">UNENTSCHIEDEN</span>' : '') : ''}</div>
+          ${t.map(pid => `<div style="font-size:13px;margin-top:3px;${res && res.loser === pid ? 'color:#ff8d91;font-weight:800' : ''}"><span class="no" style="height:20px;min-width:26px;font-size:11px">${numOf(s, pid)}</span> ${pname(pid)}${res && res.loser === pid ? ' · Durak' : ''}</div>`).join('')}
+        </${editable ? 'button' : 'div'}>`;
+      }).join('')}
+      </div>
+      ${rd.pauses.length ? `<div class="muted" style="font-size:12px;margin-top:6px">Pause: ${rd.pauses.map(pid => numOf(s, pid) + ' ' + pname(pid)).join(', ')}</div>` : ''}
+    </div>`;
+  });
+  return html;
+}
+
+async function startSeason(s) {
+  if (!s.validation || !s.validation.ok) return;
+  s.config.numPlayers = s.participants.length;
+  if (s.config.minGames == null || s.config.minGames === '') s.config.minGames = suggestedMin(s);
+  s.status = 'running'; s.startedAt = Date.now(); s.roundStart = Date.now();
+  log(s, 'start', {});
+  await saveSeason(s);
+  st.prevRanks = null;
+  go('live');
+}
+
+// ===================== Live-Dashboard & Ergebniserfassung =====================
+function measuredRoundMin(s) {
+  const t = (s.roundTimes || []).filter(x => x.start && x.end).map(x => (x.end - x.start) / 60000).filter(m => m > 0.3 && m < 180).slice(-7);
+  if (t.length < 2) return null;
+  const a = t.slice().sort((x, y) => x - y);
+  return a[Math.floor(a.length / 2)];
+}
+function remainingMinutes(s) {
+  const c = s.config;
+  const per = measuredRoundMin(s) || ((+c.avgMinutes || 0) + (+c.changeMinutes || 0));
+  const rd = curRound(s);
+  if (!rd) return 0;
+  const breaks = Math.max(0, (c.days - 1) - rd.day);
+  const elapsed = s.roundStart ? (Date.now() - s.roundStart) / 60000 : 0;
+  return Math.max(0, (totalRounds(s) - s.closedRounds) * per - Math.min(elapsed, per * 0.9) + breaks * (+c.dayBreakMinutes || 0));
+}
+function baselineRanks(s) {
+  const r = s.closedRounds;
+  const rd = s.schedule.rounds[r];
+  const hasCur = rd && rd.tables.some((_, t) => s.results[r + '-' + t]);
+  const lim = hasCur ? r : r - 1;
+  if (lim < 1) return null;
+  const m = {};
+  C.seasonRanking(s, { limit: lim }).rows.forEach(x => { m[x.pid] = x.rank; });
+  return m;
+}
+function deltaHTML(cur, base) {
+  if (!base || cur == null || base == null) return `<span class="delta eq">–</span>`;
+  const d = base - cur;
+  if (d > 0) return `<span class="delta up">${triUp}${d}</span>`;
+  if (d < 0) return `<span class="delta down">${triDown}${-d}</span>`;
+  return `<span class="delta eq">=</span>`;
+}
+function prevTableOf(s, r, pid) {
+  if (r === 0) return null;
+  const prev = s.schedule.rounds[r - 1];
+  if (prev.day !== s.schedule.rounds[r].day) return null;
+  const ti = prev.tables.findIndex(t => t.includes(pid));
+  return ti < 0 ? 'P' : ti;
+}
+
+VIEWS.live = (s) => {
+  if (isFinished(s)) {
+    return `<div class="card empty"><div style="margin-bottom:14px">${TROPHY}</div><h2>Saison abgeschlossen</h2><p class="muted">Alle ${totalRounds(s)} Runden sind gewertet. Korrekturen bleiben über „Plan“ möglich.</p><button class="btn goldb big" data-nav="finale">${ic('archive')} Zur Meisterehrung</button></div>`;
+  }
+  const r = s.closedRounds, rd = curRound(s);
+  const { rows } = C.seasonRanking(s);
+  const base = baselineRanks(s);
+  const filled = rd.tables.filter((_, t) => s.results[r + '-' + t]).length;
+  const mx = C.pairMatrix(s);
+  const total = totalRounds(s);
+  const suitsCycle = ['spade', 'heart', 'club', 'diamond'];
+  const tablesHTML = rd.tables.map((t, ti) => {
+    const res = s.results[r + '-' + ti];
+    const cls = res ? (res.type === 'draw' ? 'done draw' : 'done') : '';
+    return `<div class="tcard ${cls}" id="tc${ti}">
+      <div class="th"><span class="tn">${ic(suitsCycle[ti % 4], ti % 2 ? 'red' : 'gold')} Tisch ${ti + 1}</span>
+        <span class="row" style="gap:8px"><span class="st">${res ? (res.type === 'draw' ? 'Unentschieden' : 'erfasst') : 'offen'}</span>${res ? `<button class="iconbtn" style="width:34px;height:34px" data-act="clearResult" data-t="${ti}" title="Eingabe zurücknehmen">${ic('x')}</button>` : ''}</span></div>
+      <div class="seats">${t.map(pid => {
+        const pv = prevTableOf(s, r, pid);
+        const moved = pv != null && pv !== ti;
+        const isL = res && res.loser === pid;
+        return `<button class="seat ${isL ? 'loser' : ''} ${res && !isL && res.type === 'durak' ? 'dim' : ''}" data-act="setResult" data-t="${ti}" data-pid="${pid}">
+          <span class="tag">Durak +1</span>
+          ${avatar(P(pid), 58)}<span class="row" style="gap:6px">${NO(s, pid)}</span><span class="nm">${pname(pid)}</span>${moved ? `<span class="mv">${pv === 'P' ? 'aus Pause' : 'von Tisch ' + (pv + 1)}</span>` : ''}</button>`;
+      }).join('')}</div>
+      <button class="drawbtn ${res && res.type === 'draw' ? 'on' : ''}" data-act="setResult" data-t="${ti}" data-pid="draw">Unentschieden – kein Durak</button>
+    </div>`;
+  }).join('');
+  const leaders = rows.filter(x => x.rank === 1);
+  const feed = (s.log || []).filter(x => x.type === 'result' || x.type === 'correction').slice(-6).reverse();
+  return `
+  <div class="livehead">
+    <div><div class="eyebrow">Spieltag ${rd.day + 1} von ${s.config.days}</div><div class="big">Runde <span>${rd.roundInDay + 1}</span><small class="muted" style="font-size:20px"> / ${s.config.roundsPerDay}</small></div></div>
+    <div><div class="row between muted" style="font-size:13px;margin-bottom:6px"><span>Saisonfortschritt</span><span class="num">${s.closedRounds}/${total} Runden · ${Math.round(s.closedRounds / total * 100)} %</span></div><div class="progress"><i style="width:${s.closedRounds / total * 100}%"></i></div>
+      <div class="row between muted" style="font-size:13px;margin:10px 0 6px"><span>Begegnungsabdeckung</span><span class="num">${mx.covered}/${mx.total} · ${Math.round(mx.pct)} %</span></div><div class="progress green"><i style="width:${mx.pct}%"></i></div></div>
+    <div class="row wrap" style="gap:8px"><span class="pill">${ic('clock')} noch ca. ${dur(remainingMinutes(s))}</span><span class="pill">${filled}/${rd.tables.length} erfasst</span></div>
+  </div>
+  <div class="livegrid">
+    <section>
+      <div class="tables">${tablesHTML}</div>
+      ${rd.pauses.length ? `<div class="pausebar"><b>Pause:</b>${rd.pauses.map(pid => `<span class="chip">${NO(s, pid)}${avatar(P(pid), 28)}${pname(pid)}</span>`).join('')}<span style="font-size:13px">– keine Strafpunkte, kein Spiel</span></div>` : ''}
+      <div class="closebar"><button class="btn primary big block" data-act="closeRound" ${filled === rd.tables.length ? '' : 'disabled'}>${ic('check')} Runde ${rd.roundInDay + 1} abschließen ${filled === rd.tables.length ? '' : `(${filled}/${rd.tables.length})`}</button></div>
+    </section>
+    <aside class="stack">
+      <div class="card"><div class="row between"><h2 style="margin:0">Live-Tabelle</h2><button class="btn sm" data-nav="table">Details</button></div>
+        <div class="scroll-x" style="margin-top:10px">${standingsCompact(s, rows, base)}</div></div>
+      <div class="card"><h2>Führung</h2>${leaders.length ? leaders.map(x => `<div class="row" style="margin-bottom:8px">${avatar(P(x.pid), 48)}<div class="grow"><b>${pname(x.pid)}</b><div class="muted" style="font-size:13px">${x.s.points} Strafpunkte · ${x.s.games} Spiele · Ø ${fmt(x.s.avg, 2)}</div></div>${ic('medal', 'gold')}</div>`).join('') : '<div class="muted">Noch keine Ergebnisse.</div>'}</div>
+      <div class="card"><h2>Letzte Ergebnisse</h2><div class="feed">${feed.length ? feed.map(f => feedItem(s, f)).join('') : '<div class="muted">Noch keine Eingaben.</div>'}</div></div>
+    </aside>
+  </div>`;
+};
+function feedItem(s, f) {
+  const rd = s.schedule.rounds[f.r];
+  const what = f.to.type === 'draw' ? `<span style="color:#8fb7ef">Unentschieden</span>` : `<b class="red">Durak:</b> ${NO(s, f.to.loser)} ${pname(f.to.loser)}`;
+  return `<div class="it"><span class="muted num" style="font-size:12px;min-width:44px">${time(f.ts)}</span><span class="grow">ST ${rd.day + 1} · R ${rd.roundInDay + 1} · T ${f.t + 1} – ${what}</span>${f.type === 'correction' ? '<span class="flag">Korrektur</span>' : ''}</div>`;
+}
+function standingsCompact(s, rows, base) {
+  return `<table class="tbl"><thead><tr><th class="l">#</th><th></th><th class="l">Spieler</th><th>Spiele</th><th>Strafp.</th><th>Ø</th></tr></thead><tbody>
+  ${rows.map(x => `<tr data-flip="${x.pid}" class="click ${x.rank && x.rank <= 3 ? 'top' + x.rank : ''}" data-act="openProfile" data-pid="${x.pid}">
+    <td class="l rk">${x.rank || '–'}</td><td>${deltaHTML(x.rank, base && base[x.pid])}</td>
+    <td class="l"><div class="pl">${NO(s, x.pid)}${avatar(P(x.pid), 30)}<span class="nm">${pname(x.pid)}</span>${x.gamesDiff ? `<span class="flag" title="Abweichende Spielanzahl">${x.gamesDiff}</span>` : ''}</div></td>
+    <td>${x.s.games}</td><td class="pts">${x.s.points}</td><td>${x.s.games ? fmt(x.s.avg, 2) : '–'}</td></tr>`).join('')}
+  </tbody></table>`;
+}
+
+// ---------- Eingabe ----------
+const tapGuard = {};
+async function setResult(s, r, t, who) {
+  const k = r + '-' + t;
+  const now = Date.now();
+  if (tapGuard[k] && now - tapGuard[k] < 450) return; // versehentliche Doppeltipps
+  tapGuard[k] = now;
+  if (r > s.closedRounds) return;
+  const prev = s.results[k] || null;
+  const next = who === 'draw' ? { type: 'draw', loser: null } : { type: 'durak', loser: who };
+  if (prev && prev.type === next.type && prev.loser === next.loser) { toast('Bereits so erfasst – keine doppelte Wertung.'); return; }
+  s.results[k] = { ...next, ts: now };
+  log(s, prev ? 'correction' : 'result', { r, t, from: prev, to: next });
+  await saveSeason(s);
+  const rd = s.schedule.rounds[r];
+  const msg = next.type === 'draw' ? `Tisch ${t + 1}: Unentschieden` : `Tisch ${t + 1}: Durak ${esc(P(next.loser).name)} (+1)`;
+  if (st.view === 'live') { render(); const el = $('#tc' + t); if (el) el.classList.add('flash'); }
+  else { closeSheet(); render(); }
+  toast((prev ? 'Korrigiert – ' : '') + msg, { label: 'Rückgängig', fn: async () => {
+    if (prev) s.results[k] = prev; else delete s.results[k];
+    if (!roundCompleteSafe(s, r) && r < s.closedRounds) { s.results[k] = { ...next, ts: now }; toast('Abgeschlossene Runden bleiben vollständig – bitte korrigieren statt löschen.'); return; }
+    log(s, 'undo', { r, t }); await saveSeason(s); render();
+  } });
+  void rd;
+}
+function roundCompleteSafe(s, r) { return s.schedule.rounds[r] ? roundComplete(s, r) : true; }
+async function clearResult(s, t) {
+  const r = s.closedRounds, k = r + '-' + t;
+  const prev = s.results[k]; if (!prev) return;
+  delete s.results[k];
+  log(s, 'clear', { r, t, from: prev });
+  await saveSeason(s); render();
+  toast(`Tisch ${t + 1}: Eingabe zurückgenommen`, { label: 'Wiederherstellen', fn: async () => { s.results[k] = prev; await saveSeason(s); render(); } });
+}
+
+async function closeRound(s) {
+  const r = s.closedRounds;
+  if (!s.schedule.rounds[r] || !roundComplete(s, r)) return;
+  const rd = s.schedule.rounds[r];
+  s.roundTimes = s.roundTimes || [];
+  s.roundTimes.push({ r, start: s.roundStart || null, end: Date.now() });
+  s.closedRounds++;
+  s.roundStart = Date.now();
+  log(s, 'close', { r });
+  const next = s.schedule.rounds[r + 1];
+  const dayDone = !next || next.day !== rd.day;
+  if (isFinished(s)) { s.status = 'finished'; s.finishedAt = Date.now(); }
+  await saveSeason(s);
+  $('#main') && ($('#main').scrollTop = 0);
+  render();
+  if (dayDone) showDayEval(s, rd.day);
+  toast(`Runde ${rd.roundInDay + 1} abgeschlossen`, { label: 'Wieder öffnen', fn: () => reopenRound(s) });
+}
+async function reopenRound(s) {
+  if (s.closedRounds === 0) return;
+  const r = s.closedRounds;
+  if (s.schedule.rounds[r] && s.schedule.rounds[r].tables.some((_, t) => s.results[r + '-' + t])) { toast('Nicht möglich: Die nächste Runde enthält bereits Ergebnisse.'); return; }
+  s.closedRounds--;
+  if (s.roundTimes && s.roundTimes.length) { const last = s.roundTimes.pop(); s.roundStart = last.start || Date.now(); }
+  if (s.status === 'finished') { s.status = 'running'; s.finishedAt = null; }
+  log(s, 'reopen', { r: s.closedRounds });
+  closeOverlay();
+  await saveSeason(s);
+  go('live');
+}
+
+// ---------- Spieltagsauswertung (Overlay) ----------
+function closeOverlay() { const o = $('#overlay'); if (o) o.remove(); const r = $('#rain'); if (r) r.remove(); }
+function suitRain(n) {
+  const el = document.createElement('div'); el.className = 'rain'; el.id = 'rain';
+  const cols = ['#d9a84e', '#e0393e', '#f2cf84', '#ede9e0'];
+  for (let i = 0; i < n; i++) {
+    const su = SUITS[i % 4];
+    el.innerHTML += `<svg viewBox="0 0 24 24" style="left:${Math.random() * 100}%;animation-duration:${3 + Math.random() * 3}s;animation-delay:${Math.random() * 1.5}s;fill:${cols[i % 4]};opacity:${.5 + Math.random() * .5}"><path d="${SUIT[su]}"/></svg>`;
+  }
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 8000);
+}
+function showDayEval(s, d) {
+  closeOverlay();
+  const rows = C.dayRanking(s, d).filter(x => x.rank != null);
+  const best = rows.filter(x => x.rank === 1);
+  const last = isFinished(s);
+  const o = document.createElement('div'); o.id = 'overlay'; o.className = 'celebrate';
+  o.innerHTML = `<div class="eyebrow">Spieltag ${d + 1} abgeschlossen</div>
+    <h1 style="margin:10px 0 18px">${best.length > 1 ? 'Beste Spieler des Tages' : 'Spieler des Tages'}</h1>
+    <div class="row wrap" style="justify-content:center;gap:26px">${best.map(x => `<div style="display:flex;flex-direction:column;align-items:center;gap:10px">${avatar(P(x.pid), 120)}<div style="font-size:24px;font-weight:900">${pname(x.pid)}</div><div class="muted">${x.s.points} Strafpunkte aus ${x.s.games} Spielen</div></div>`).join('')}</div>
+    <div class="card" style="margin-top:26px;width:min(560px,100%);text-align:left">${rows.slice(0, 5).map(x => `<div class="row" style="padding:6px 0"><b class="num" style="width:30px">${x.rank}.</b>${NO(s, x.pid)}${avatar(P(x.pid), 30)}<span class="grow">${pname(x.pid)}</span><b class="num">${x.s.points}</b><span class="muted" style="font-size:12px;width:52px;text-align:right">${x.s.games} Sp.</span></div>`).join('')}</div>
+    <div class="row wrap" style="justify-content:center;margin-top:22px">
+      <button class="btn goldb big" data-act="dayEvalDeckel" data-day="${d}">${ic('deckel')} Bierdeckel-Abgleich</button>
+      <button class="btn big" data-act="dayEvalNext">${last ? 'Zur Saisonabschlussauswertung' : `Weiter zu Spieltag ${d + 2}`} ${ic('next')}</button>
+    </div>`;
+  document.body.appendChild(o);
+  suitRain(36);
+}
+
+// ===================== Tabelle, Spieltag, Matrix, Bierdeckel, Plan =====================
+function rankCell(x) { return x.rank == null ? '–' : (x.shared ? x.rank + '.' : x.rank + '.'); }
+function flags(x, s) {
+  let f = '';
+  if (x.gamesDiff) f += `<span class="flag" title="Abweichende Spielanzahl">${x.gamesDiff} Sp.</span>`;
+  if (x.belowMin) f += `<span class="flag" title="Unter Mindestspielanzahl">&lt; Min.</span>`;
+  if (x.tb) f += `<span class="flag tb" title="Tiebreaker">${esc(x.tb)}</span>`;
+  if (s && s.decider && s.decider.winner === x.pid) f += `<span class="flag tb">Entscheidungsspiel</span>`;
+  return f;
+}
+VIEWS.table = (s) => {
+  const { rows } = C.seasonRanking(s);
+  const base = isFinished(s) ? null : baselineRanks(s);
+  const anyDiff = rows.some(x => x.gamesDiff);
+  return `<div class="row wrap between" style="margin-bottom:16px"><div><div class="eyebrow">Saisonwertung</div><h1>Ligatabelle</h1></div>
+    <div class="row wrap"><button class="btn sm" data-act="csv">${ic('down')} CSV</button></div></div>
+  <div class="card"><div class="scroll-x"><table class="tbl"><thead><tr>
+    <th class="l">Pl.</th><th></th><th class="l">Spieler</th><th>Spiele</th><th>S</th><th>N</th><th>U</th><th>Strafp.</th><th>Ø Strafp.</th><th>Quote</th><th>ST</th><th>SG</th><th>SV</th><th class="l">Hinweis</th></tr></thead><tbody>
+    ${rows.map(x => `<tr data-flip="${x.pid}" class="click ${x.rank && x.rank <= 3 ? 'top' + x.rank : ''}" data-act="openProfile" data-pid="${x.pid}">
+      <td class="l rk">${rankCell(x)}</td><td>${deltaHTML(x.rank, base && base[x.pid])}</td>
+      <td class="l"><div class="pl">${NO(s, x.pid)}${avatar(P(x.pid), 34)}<span class="nm">${pname(x.pid)}</span></div></td>
+      <td>${x.s.games}</td><td>${x.s.wins}</td><td>${x.s.losses}</td><td>${x.s.draws}</td><td class="pts">${x.s.points}</td>
+      <td>${x.s.games ? fmt(x.s.avg, 3) : '–'}</td><td>${pct(x.s.quote)}</td><td>${x.s.daysPlayed}</td><td>${x.s.wonDays}</td><td>${x.s.lostDays}</td>
+      <td class="l">${flags(x, s)}</td></tr>`).join('')}
+  </tbody></table></div>
+  <p class="muted" style="font-size:13px;line-height:1.6;margin:14px 0 0">S = erfolgreiche Spiele (ohne Unentschieden) · N = Niederlagen (Durak) · U = Unentschieden · Quote = Durak-Quote · ST/SG/SV = Spieltage teilgenommen/gewonnen/verloren.<br>
+  Sortierung: ${anyDiff ? '<b>abweichende Spielanzahlen</b> – primär nach Strafpunkteschnitt (SP ÷ Spiele)' : 'gleiche Spielanzahl – primär nach Strafpunkten'}. Tiebreaker: 1. weniger verlorene Spieltage (abgeschlossene, vergleichbare Spieltage), 2. Durak-Quote in gemeinsamen Tischbegegnungen der Punktgleichen, 3. geteilter Platz. Mindestspielanzahl ${s.config.minGames || 0} wird in der Abschlusswertung angewendet. Spieler ohne Spiel erhalten keine Platzierung.</p></div>`;
+};
+
+function csvStandings(s) {
+  const { rows } = C.seasonRanking(s, { final: isFinished(s) });
+  const head = ['Platz', 'Nr', 'Spieler', 'Spiele', 'Erfolgreich', 'Niederlagen', 'Unentschieden', 'Strafpunkte', 'Schnitt', 'Durak-Quote %', 'Spieltage', 'Spieltage gewonnen', 'Spieltage verloren', 'Hinweis'];
+  const q = v => { const t = String(v == null ? '' : v); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const lines = [head.join(';')].concat(rows.map(x => [x.rank || '', numOf(s, x.pid), P(x.pid).name, x.s.games, x.s.wins, x.s.losses, x.s.draws, x.s.points,
+    x.s.games ? fmt(x.s.avg, 4) : '', x.s.games ? fmt(x.s.quote, 2) : '', x.s.daysPlayed, x.s.wonDays, x.s.lostDays,
+    [x.gamesDiff ? 'Spiele ' + x.gamesDiff : '', x.belowMin ? 'unter Mindestspielanzahl' : '', x.tb || '', s.decider && s.decider.winner === x.pid ? 'Sieger Entscheidungsspiel' : ''].filter(Boolean).join(', ')].map(q).join(';')));
+  return '﻿' + lines.join('\r\n');
+}
+
+// ---------- Spieltag ----------
+VIEWS.day = (s, a) => {
+  const rd = curRound(s);
+  const d = a.day != null ? +a.day : (rd ? rd.day : s.config.days - 1);
+  const total = C.roundsOfDay(s, d), start = C.dayStartIndex(s, d);
+  const closed = Math.max(0, Math.min(total, s.closedRounds - start));
+  const rows = C.dayRanking(s, d);
+  const isCur = rd && rd.day === d;
+  return `<div class="row wrap between" style="margin-bottom:16px"><div><div class="eyebrow">Spieltagswertung</div><h1>Spieltag ${d + 1}</h1></div>
+    <div class="seg">${Array.from({ length: s.config.days }, (_, i) => `<button class="${i === d ? 'on' : ''}" data-nav="day" data-day="${i}">ST ${i + 1}</button>`).join('')}</div></div>
+  <div class="kpis" style="margin-bottom:16px">
+    <div class="kpi"><div class="v">${d + 1}</div><div class="l">Spieltag</div></div>
+    <div class="kpi"><div class="v">${isCur ? rd.roundInDay + 1 : (closed === total ? 'fertig' : '–')}</div><div class="l">Aktuelle Runde</div></div>
+    <div class="kpi"><div class="v">${closed}</div><div class="l">Abgeschlossen</div></div>
+    <div class="kpi"><div class="v">${total - closed}</div><div class="l">Verbleibend</div></div>
+  </div>
+  <div class="card"><div class="scroll-x"><table class="tbl"><thead><tr><th class="l">Pl.</th><th class="l">Spieler</th><th>Strafp.</th><th>Spiele</th><th>S</th><th>N</th><th>U</th><th>Quote</th><th class="l">Hinweis</th></tr></thead><tbody>
+  ${rows.map(x => `<tr data-flip="${x.pid}" class="click ${x.rank && x.rank <= 3 ? 'top' + x.rank : ''}" data-act="openProfile" data-pid="${x.pid}"><td class="l rk">${rankCell(x)}</td>
+    <td class="l"><div class="pl">${NO(s, x.pid)}${avatar(P(x.pid), 32)}<span class="nm">${pname(x.pid)}</span></div></td>
+    <td class="pts">${x.s.points}</td><td>${x.s.games}</td><td>${x.s.wins}</td><td>${x.s.losses}</td><td>${x.s.draws}</td><td>${pct(x.s.quote)}</td><td class="l">${x.tb ? `<span class="flag tb">${esc(x.tb)}</span>` : ''}</td></tr>`).join('')}
+  </tbody></table></div>
+  <p class="muted" style="font-size:13px;margin:12px 0 0">Die Spieltagswertung fließt vollständig in die Saison ein; Strafpunkte werden nicht zurückgesetzt.</p></div>`;
+};
+
+// ---------- Begegnungsmatrix ----------
+VIEWS.matrix = (s, a) => {
+  const mx = C.pairMatrix(s);
+  const ps = s.participants.slice().sort((x, y) => x.no - y.no);
+  const sel = a.sel || null;
+  const reached = C.coverageReachedAt(s);
+  const cell = (p, q) => {
+    if (p === q) return `<td class="self"></td>`;
+    const k = mx.key(p, q);
+    const n = mx.played[k] || 0, f = mx.planned[k] || 0;
+    const isSel = sel && ((sel[0] === p && sel[1] === q) || (sel[0] === q && sel[1] === p));
+    return `<td class="c${Math.min(n, 3)} ${isSel ? 'sel' : ''}" data-act="mxSel" data-a="${p}" data-b="${q}" title="${esc(P(p).name)} – ${esc(P(q).name)}: ${n} gespielt, ${f} geplant">${n}${f ? '<i class="pl"></i>' : ''}</td>`;
+  };
+  let detail = '<div class="muted">Zelle antippen für den direkten Vergleich.</div>';
+  if (sel) {
+    const h = C.headToHead(s, sel[0], sel[1]);
+    const planned = mx.planned[mx.key(sel[0], sel[1])] || 0;
+    detail = `<div class="row wrap" style="justify-content:space-around;gap:20px">${sel.map((pid, i) => `<div style="text-align:center">${avatar(P(pid), 72)}<div style="font-weight:800;margin-top:6px">${NO(s, pid)} ${pname(pid)}</div><div class="kpi" style="margin-top:8px"><div class="v">${i ? h.lb : h.la}</div><div class="l">Durak gemeinsam</div></div><div class="muted" style="font-size:13px;margin-top:4px">Quote ${pct(i ? h.qb : h.qa)}</div></div>`).join('')}</div>
+      <div class="kpis" style="margin-top:14px"><div class="kpi"><div class="v">${h.n}</div><div class="l">gemeinsame Spiele</div></div><div class="kpi"><div class="v">${h.draws}</div><div class="l">Unentschieden</div></div><div class="kpi"><div class="v">${planned}</div><div class="l">noch geplant</div></div></div>`;
+  }
+  const missing = [];
+  for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) if (!mx.played[mx.key(ps[i].pid, ps[j].pid)]) missing.push([ps[i].pid, ps[j].pid]);
+  return `<div class="row wrap between" style="margin-bottom:16px"><div><div class="eyebrow">Begegnungen</div><h1>Begegnungsmatrix</h1></div>
+    <span class="pill ${mx.covered === mx.total ? 'green' : 'gold'}">${mx.covered}/${mx.total} Paare · ${fmt(mx.pct, 1)} %</span></div>
+  ${reached >= 0 ? `<div class="card flat" style="margin-bottom:16px;border-color:rgba(63,159,111,.5)"><b class="green">${ic('check')} Vollständige Begegnungsabdeckung erreicht</b> – jeder hat mit jedem gespielt (nach Spieltag ${s.schedule.rounds[reached].day + 1}, Runde ${s.schedule.rounds[reached].roundInDay + 1}).</div>` : ''}
+  <div class="grid g2">
+    <div class="card"><div class="scroll-x"><table class="mx"><thead><tr><th></th>${ps.map(p => `<th class="${sel && sel.includes(p.pid) ? 'hl' : ''}">${p.no}</th>`).join('')}</tr></thead><tbody>
+      ${ps.map(p => `<tr><th class="rh ${sel && sel.includes(p.pid) ? 'hl' : ''}">${p.no}</th>${ps.map(q => cell(p.pid, q.pid)).join('')}</tr>`).join('')}
+    </tbody></table></div>
+    <div class="legend" style="margin-top:14px"><span><i style="background:#2a2e39"></i>keine Begegnung</span><span><i style="background:#2f8a5c"></i>eine</span><span><i style="background:#3b6fc0"></i>zwei</span><span><i style="background:#d77a2c"></i>drei oder mehr</span><span><i style="background:var(--gold2);border-radius:50%;width:8px;height:8px"></i>weitere geplant</span></div></div>
+    <div class="stack">
+      <div class="card"><h2>Direkter Vergleich</h2>${detail}</div>
+      <div class="card"><h2>Noch ausstehend (${missing.length})</h2>${missing.length ? `<div class="reglist">${missing.slice(0, 40).map(([x, y]) => `<button class="chip" data-act="mxSel" data-a="${x}" data-b="${y}"><span class="no">${numOf(s, x)}</span>–<span class="no">${numOf(s, y)}</span></button>`).join('')}${missing.length > 40 ? `<span class="muted">+${missing.length - 40}</span>` : ''}</div>` : '<div class="muted">Keine – alle Paare haben bereits gemeinsam gespielt.</div>'}</div>
+      <div class="card"><h2>Spieler</h2><div class="reglist">${ps.map(p => `<span class="chip"><span class="no">${p.no}</span>${pname(p.pid)}</span>`).join('')}</div></div>
+    </div>
+  </div>`;
+};
+
+// ---------- Bierdeckel: analoge Kontrollinstanz ----------
+function tallySVG(n) {
+  if (!n) return `<svg viewBox="0 0 64 48"><text x="32" y="32" text-anchor="middle" font-size="20" font-weight="800" fill="#5b4320" font-family="sans-serif">0</text></svg>`;
+  const groups = Math.ceil(n / 5), perRow = 2, rowsN = Math.ceil(groups / perRow);
+  const gw = 26, rh = 22, w = perRow * gw + 6, h = rowsN * rh + 4;
+  let d = '';
+  for (let g = 0; g < groups; g++) {
+    const cnt = Math.min(5, n - g * 5);
+    const ox = 4 + (g % perRow) * gw, oy = 3 + Math.floor(g / perRow) * rh;
+    for (let i = 0; i < Math.min(4, cnt); i++) d += `M${ox + 3 + i * 5} ${oy + 1}l${(i % 2) * .6} 17`;
+    if (cnt === 5) d += `M${ox} ${oy + 15}L${ox + 21} ${oy + 3}`;
+  }
+  return `<svg viewBox="0 0 ${w} ${Math.max(h, 26)}"><path d="${d}" stroke="#3a2a10" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>`;
+}
+function deckelData(s, d) {
+  const pids = s.participants.map(p => p.pid);
+  const dayStats = C.statsFrom(C.gamesOf(s, { day: d }), pids);
+  const cumGames = C.gamesOf(s).filter(g => g.day <= d);
+  const cum = C.statsFrom(cumGames, pids);
+  return { dayStats, cum };
+}
+function deckelState(s, d, pid, dayPts, cumPts) {
+  const c = ((s.bierdeckel || {})[d] || {})[pid];
+  if (!c) return 'open';
+  return c.day === dayPts && c.cum === cumPts ? 'ok' : 'chg';
+}
+function deckelBadge(s) {
+  const done = C.completedDays(s);
+  if (!done.length) return '';
+  const d = done[done.length - 1];
+  const { dayStats, cum } = deckelData(s, d);
+  const open = s.participants.filter(p => deckelState(s, d, p.pid, dayStats.get(p.pid).points, cum.get(p.pid).points) !== 'ok').length;
+  return open ? `<span class="badge">${open}</span>` : '';
+}
+VIEWS.deckel = (s, a) => {
+  const done = C.completedDays(s);
+  const rd = curRound(s);
+  const d = a.day != null ? (a.day === 'season' ? 'season' : +a.day) : (done.length ? done[done.length - 1] : (rd ? rd.day : 0));
+  const seg = `<div class="seg">${Array.from({ length: s.config.days }, (_, i) => `<button class="${i === d ? 'on' : ''}" data-nav="deckel" data-day="${i}">Spieltag ${i + 1}${done.includes(i) ? '' : ' (läuft)'}</button>`).join('')}<button class="${d === 'season' ? 'on' : ''}" data-nav="deckel" data-day="season">Saison</button></div>`;
+  const ps = s.participants.slice().sort((x, y) => x.no - y.no);
+  const head = `<div class="row wrap between" style="margin-bottom:16px"><div><div class="eyebrow">Analoge Kontrollinstanz</div><h1>Bierdeckel-Abgleich</h1></div>${seg}</div>`;
+  if (d === 'season') {
+    const pids = ps.map(p => p.pid);
+    const per = Array.from({ length: s.config.days }, (_, i) => C.statsFrom(C.gamesOf(s, { day: i }), pids));
+    const tot = C.statsFrom(C.gamesOf(s), pids);
+    return head + `<div class="card"><div class="scroll-x"><table class="tbl"><thead><tr><th class="l">Nr</th><th class="l">Spieler</th>${per.map((_, i) => `<th>ST ${i + 1}</th>`).join('')}<th>Saison</th><th class="l">Strichliste gesamt</th></tr></thead><tbody>
+      ${ps.map(p => `<tr><td class="l">${NO(s, p.pid, true)}</td><td class="l"><div class="pl">${avatar(P(p.pid), 32)}<span class="nm">${pname(p.pid)}</span></div></td>${per.map(m => `<td class="pts">${m.get(p.pid).points}</td>`).join('')}<td class="pts gold">${tot.get(p.pid).points}</td><td class="l"><span style="display:inline-block;width:80px;background:#e6d6b4;border-radius:8px;padding:2px">${tallySVG(tot.get(p.pid).points)}</span></td></tr>`).join('')}
+    </tbody></table></div><p class="muted" style="font-size:13px;margin:12px 0 0">Jeder Strich auf dem Bierdeckel entspricht einem Strafpunkt (einmal Durak). Unentschieden und Pausen ergeben keinen Strich.</p></div>`;
+  }
+  const { dayStats, cum } = deckelData(s, d);
+  const states = ps.map(p => deckelState(s, d, p.pid, dayStats.get(p.pid).points, cum.get(p.pid).points));
+  const okN = states.filter(x => x === 'ok').length, chgN = states.filter(x => x === 'chg').length;
+  const dayDone = done.includes(d);
+  return head + `
+  <div class="card" style="margin-bottom:16px"><div class="row wrap between"><div class="grow" style="min-width:240px"><div class="row between muted" style="font-size:13px;margin-bottom:6px"><span>Abgleich Spieltag ${d + 1}</span><span class="num">${okN}/${ps.length} abgeglichen${chgN ? ` · ${chgN} geändert` : ''}</span></div><div class="progress green"><i style="width:${okN / ps.length * 100}%"></i></div></div>
+    <button class="btn sm" data-act="deckelReset" data-day="${d}">Abgleich zurücksetzen</button></div>
+    ${dayDone ? '' : `<p class="muted" style="font-size:13px;margin:10px 0 0">Spieltag ${d + 1} läuft noch – Werte sind vorläufig.</p>`}
+    <p class="muted" style="font-size:13px;margin:10px 0 0">„Spieltag“ = Striche dieses Spieltags, „Saison“ = Summe aller Striche bis einschließlich Spieltag ${d + 1}. Spieler nennt die Striche auf seinem Bierdeckel. Stimmt der Wert, Haken setzen. Bei Abweichung die Spiele des Spieltags prüfen und korrigieren.</p></div>
+  <div class="deckel">${ps.map((p, i) => {
+    const ds = dayStats.get(p.pid), cs = cum.get(p.pid), stt = states[i];
+    return `<div class="dk ${stt}">
+      <div class="coaster"><span class="cn">Nr. ${p.no}</span>${tallySVG(ds.points)}</div>
+      <div class="info"><div class="row" style="gap:8px">${NO(s, p.pid, true)}<span class="nm">${pname(p.pid)}</span></div>
+        <div class="vals"><div><b>${ds.points}</b><span>Spieltag</span></div><div><b class="gold">${cs.points}</b><span>Saison</span></div><div><b>${ds.games}</b><span>Spiele</span></div></div>
+        ${stt === 'chg' ? `<div style="color:#f3b27a;font-size:13px;margin-top:6px">${ic('warn')} Seit dem Abgleich geändert – erneut prüfen</div>` : ''}
+        <button class="btn sm ghost" style="margin-top:8px;padding:0 10px" data-act="deckelDiff" data-day="${d}" data-pid="${p.pid}">${ic('edit')} Abweichung prüfen</button></div>
+      <button class="check ${stt === 'ok' ? 'on' : ''}" data-act="deckelCheck" data-day="${d}" data-pid="${p.pid}" title="abgeglichen">${ic('check')}</button>
+    </div>`;
+  }).join('')}</div>
+  ${dayDone && okN === ps.length ? `<div class="card flat" style="margin-top:16px;border-color:rgba(63,159,111,.5)"><b class="green">${ic('check')} Alle Bierdeckel von Spieltag ${d + 1} stimmen mit der digitalen Wertung überein.</b></div>` : ''}
+  ${dayDone && isFinished(s) && d === s.config.days - 1 ? `<button class="btn goldb big block" style="margin-top:16px" data-nav="finale">${ic('archive')} Weiter zur Meisterehrung</button>` : ''}`;
+};
+async function deckelCheck(s, d, pid) {
+  s.bierdeckel = s.bierdeckel || {};
+  s.bierdeckel[d] = s.bierdeckel[d] || {};
+  const { dayStats, cum } = deckelData(s, d);
+  const stt = deckelState(s, d, pid, dayStats.get(pid).points, cum.get(pid).points);
+  if (stt === 'ok') delete s.bierdeckel[d][pid];
+  else s.bierdeckel[d][pid] = { day: dayStats.get(pid).points, cum: cum.get(pid).points, ts: Date.now() };
+  await saveSeason(s); render();
+}
+function deckelDiffSheet(s, d, pid) {
+  const games = C.gamesOf(s, { day: d }).filter(g => g.players.includes(pid));
+  const rounds = s.schedule.rounds.map((rd, r) => ({ rd, r })).filter(x => x.rd.day === d && x.r <= s.closedRounds);
+  const list = rounds.map(({ rd, r }) => {
+    const t = rd.tables.findIndex(tt => tt.includes(pid));
+    if (t < 0) return `<div class="it"><span class="num muted" style="min-width:52px">R ${rd.roundInDay + 1}</span><span class="grow muted">Pause</span></div>`;
+    const res = s.results[r + '-' + t];
+    const txt = !res ? '<span class="muted">offen</span>' : res.type === 'draw' ? '<span style="color:#8fb7ef">Unentschieden</span>' : res.loser === pid ? '<b class="red">Durak (+1)</b>' : `Durak: ${pname(res.loser)}`;
+    return `<button class="it" style="width:100%;text-align:left" data-act="editResult" data-r="${r}" data-t="${t}"><span class="num muted" style="min-width:52px">R ${rd.roundInDay + 1}</span><span class="grow">Tisch ${t + 1}: ${txt}</span>${ic('edit')}</button>`;
+  }).join('');
+  openSheet(`<div class="sh"><div><div class="eyebrow">Abweichung prüfen · Spieltag ${d + 1}</div><h2 style="margin-top:6px">${NO(s, pid)} ${pname(pid)}</h2></div><button class="iconbtn" data-act="closeSheet">${ic('x')}</button></div>
+    <p class="muted" style="margin-top:0">Digital: <b>${games.filter(g => g.loser === pid).length}</b> Strafpunkte aus ${games.length} Spielen. Eintrag antippen, um ihn zu korrigieren – alle Tabellen werden neu berechnet.</p>
+    <div class="feed">${list}</div>`);
+}
+
+// ---------- Plan & Korrekturen ----------
+VIEWS.plan = (s) => {
+  const v = s.validation;
+  const corr = (s.log || []).filter(x => x.type === 'correction').slice(-30).reverse();
+  return `<div class="row wrap between" style="margin-bottom:16px"><div><div class="eyebrow">Spielplan & Ergebnisse</div><h1>Plan</h1></div><span class="pill">${esc(s.schedule.method)}</span></div>
+  <div class="grid g2" style="margin-bottom:16px">
+    <div class="card"><h2>Validierung</h2><ul class="issues">${v.issues.map(x => `<li><span class="dot ${x.level}"></span><span>${x.text}</span></li>`).join('')}</ul></div>
+    <div class="card"><h2>Korrekturprotokoll</h2>${corr.length ? `<div class="feed">${corr.map(f => feedItem(s, f)).join('')}</div>` : '<div class="muted">Keine nachträglichen Korrekturen.</div>'}
+      <p class="muted" style="font-size:13px;margin:12px 0 0">Ergebnisse der laufenden und abgeschlossenen Runden lassen sich durch Antippen korrigieren.</p></div>
+  </div>
+  <div class="card">${planList(s)}</div>`;
+};
+function editResultSheet(s, r, t) {
+  const rd = s.schedule.rounds[r], tb = rd.tables[t];
+  const res = s.results[r + '-' + t];
+  const closed = r < s.closedRounds;
+  openSheet(`<div class="sh"><div><div class="eyebrow">Spieltag ${rd.day + 1} · Runde ${rd.roundInDay + 1}${closed ? ' · abgeschlossen' : ''}</div><h2 style="margin-top:6px">Tisch ${t + 1}</h2></div><button class="iconbtn" data-act="closeSheet">${ic('x')}</button></div>
+    ${closed ? `<p class="muted" style="margin-top:0">Nachträgliche Korrektur: wird protokolliert, alle Ranglisten und Statistiken werden neu berechnet.</p>` : ''}
+    <div class="seats">${tb.map(pid => `<button class="seat ${res && res.loser === pid ? 'loser' : ''}" data-act="sheetSet" data-r="${r}" data-t="${t}" data-pid="${pid}"><span class="tag">Durak +1</span>${avatar(P(pid), 56)}${NO(s, pid)}<span class="nm">${pname(pid)}</span></button>`).join('')}</div>
+    <button class="drawbtn ${res && res.type === 'draw' ? 'on' : ''}" data-act="sheetSet" data-r="${r}" data-t="${t}" data-pid="draw">Unentschieden – kein Durak</button>`);
+}
+
+// ===================== Spielerprofile & Diagramme =====================
+function lineChart(o) {
+  // o: { pts:[{y, tip}], invert, yMin, yMax, yTicks, marks:[{i,label}], area }
+  const W = 640, H = 230, L = 40, R = 14, T = 14, B = 30;
+  const n = o.pts.length;
+  if (n < 2) return `<div class="muted" style="padding:30px 0;text-align:center">Diagramm erscheint nach mindestens zwei abgeschlossenen Runden.</div>`;
+  const yMin = o.yMin, yMax = o.yMax === o.yMin ? o.yMin + 1 : o.yMax;
+  const x = i => L + (W - L - R) * (i / (n - 1));
+  const y = v => o.invert ? T + (H - T - B) * ((v - yMin) / (yMax - yMin)) : H - B - (H - T - B) * ((v - yMin) / (yMax - yMin));
+  const ticks = o.yTicks || [yMin, Math.round((yMin + yMax) / 2), yMax];
+  const valid = o.pts.map((p, i) => ({ ...p, i })).filter(p => p.y != null);
+  const d = valid.map((p, k) => (k ? 'L' : 'M') + x(p.i).toFixed(1) + ' ' + y(p.y).toFixed(1)).join(' ');
+  const area = o.area && valid.length ? `<path class="ar" d="${d} L${x(valid[valid.length - 1].i).toFixed(1)} ${H - B} L${x(valid[0].i).toFixed(1)} ${H - B}Z"/>` : '';
+  const step = Math.max(1, Math.ceil(n / 10));
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || '')}">
+    <defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a84e" stop-opacity=".28"/><stop offset="1" stop-color="#d9a84e" stop-opacity="0"/></linearGradient></defs>
+    ${ticks.map(t => `<line class="gl" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/><text class="ax" x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${t}</text>`).join('')}
+    ${(o.marks || []).map(m => `<line class="day" x1="${x(m.i)}" x2="${x(m.i)}" y1="${T}" y2="${H - B}"/><text class="ax" x="${x(m.i) + 4}" y="${T + 10}">${esc(m.label)}</text>`).join('')}
+    ${o.pts.map((p, i) => i % step === 0 || i === n - 1 ? `<text class="ax" x="${x(i)}" y="${H - 10}" text-anchor="middle">${i + 1}</text>` : '').join('')}
+    ${area}<path class="ln" d="${d}"/>
+    ${valid.map(p => `<g data-tip="${esc(p.tip)}"><rect x="${x(p.i) - 14}" y="${T}" width="28" height="${H - T - B}" fill="transparent"/><circle class="pt" cx="${x(p.i)}" cy="${y(p.y)}" r="${n > 24 ? 3.5 : 4.5}"/></g>`).join('')}
+  </svg>`;
+}
+
+function seasonsOf(pid) { return [...st.seasons.values()].filter(x => x.status !== 'setup' && x.participants.some(p => p.pid === pid)).sort((a, b) => (a.startedAt || 0) - (b.startedAt || 0)); }
+function titlesOf(pid) { return [...st.seasons.values()].filter(x => (x.status === 'finished' || x.status === 'archived') && C.champions(x).includes(pid)).length; }
+
+VIEWS.players = (s) => {
+  const all = [...st.players.values()].sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  let seasonPart = '';
+  if (s && s.status !== 'setup') {
+    const { rows } = C.seasonRanking(s);
+    seasonPart = `<div class="eyebrow" style="margin-bottom:10px">${esc(s.name)}</div><div class="cards-grid" style="margin-bottom:24px">${rows.map(x => `<button class="pcard" data-act="openProfile" data-pid="${x.pid}">
+      ${avatar(P(x.pid), 84)}<div class="row" style="gap:6px">${NO(s, x.pid)}<span class="nm">${pname(x.pid)}</span></div>
+      <div class="row" style="gap:14px"><span><b class="gold" style="font-size:22px">${x.rank || '–'}</b><span class="muted" style="font-size:12px">. Platz</span></span><span><b style="font-size:22px">${x.s.points}</b><span class="muted" style="font-size:12px"> SP</span></span></div>
+      <span class="muted" style="font-size:13px">Quote ${pct(x.s.quote)} · ${x.s.games} Spiele</span></button>`).join('')}</div>`;
+  }
+  return `<div class="row wrap between" style="margin-bottom:16px"><div><div class="eyebrow">Profile</div><h1>Spieler</h1></div><button class="btn sm" data-act="newProfile">${ic('plus')} Profil anlegen</button></div>
+  ${seasonPart}
+  <div class="card"><h2>Alle gespeicherten Profile (${all.length})</h2>${all.length ? `<div class="reglist">${all.map(p => `<span class="chip">${avatar(p, 32)}<button data-act="openProfile" data-pid="${p.id}" style="font-weight:700">${esc(p.name)}</button><span class="muted" style="font-size:12px">${seasonsOf(p.id).length} Saisons${titlesOf(p.id) ? ' · ' + titlesOf(p.id) + ' Titel' : ''}</span><button class="iconbtn" style="width:32px;height:32px" data-act="editProfile" data-pid="${p.id}">${ic('edit')}</button></span>`).join('')}</div>` : '<div class="muted">Profile entstehen bei der Registrierung und werden für künftige Saisons gespeichert.</div>'}</div>`;
+};
+
+VIEWS.profile = (s0, a) => {
+  const p = P(a.pid);
+  const s = a.sid ? st.seasons.get(a.sid) : (s0 && s0.status !== 'setup' && s0.participants.some(x => x.pid === a.pid) ? s0 : seasonsOf(a.pid).slice(-1)[0]);
+  const hist = seasonsOf(a.pid);
+  const titles = titlesOf(a.pid);
+  const back = `<button class="btn sm" data-nav="${a.sid ? 'seasonView' : 'players'}" ${a.sid ? `data-sid="${a.sid}"` : ''}>Zurück</button>`;
+  if (!s) {
+    return `<div class="row between" style="margin-bottom:16px">${back}<button class="btn sm" data-act="editProfile" data-pid="${p.id}">${ic('edit')} Bearbeiten</button></div>
+      <div class="card"><div class="hero">${avatar(p, 132)}<div><div class="eyebrow">Spielerprofil</div><h1 style="font-size:36px">${esc(p.name)}</h1><p class="muted">Noch keine Saisonteilnahme.</p></div></div></div>`;
+  }
+  const { rows, games } = C.seasonRanking(s, { final: isFinished(s) });
+  const me = rows.find(x => x.pid === a.pid);
+  const ms = me.s;
+  const rh = C.rankHistory(s);
+  const marks = [];
+  s.schedule.rounds.forEach((rd, i) => { if (i > 0 && rd.day !== s.schedule.rounds[i - 1].day && i < rh.length) marks.push({ i, label: 'ST ' + (rd.day + 1) }); });
+  const n = s.participants.length;
+  const rankPts = rh.map((m, i) => ({ y: m[a.pid] ? m[a.pid].rank : null, tip: `Nach Runde ${i + 1}: Platz ${m[a.pid] && m[a.pid].rank || '–'}` }));
+  const ptsPts = rh.map((m, i) => ({ y: m[a.pid] ? m[a.pid].points : 0, tip: `Nach Runde ${i + 1}: ${m[a.pid] ? m[a.pid].points : 0} Strafpunkte aus ${m[a.pid] ? m[a.pid].games : 0} Spielen` }));
+  const maxPts = Math.max(1, ...ptsPts.map(x => x.y));
+  const days = Array.from({ length: s.config.days }, (_, d) => { const r = C.dayRanking(s, d).find(x => x.pid === a.pid); return { d, r }; });
+  const opps = s.participants.filter(x => x.pid !== a.pid).map(x => ({ pid: x.pid, h: C.headToHead(s, a.pid, x.pid) })).sort((x, y) => y.h.n - x.h.n || numOf(s, x.pid) - numOf(s, y.pid));
+  const champs = isFinished(s) ? C.champions(s) : [];
+  return `<div class="row between" style="margin-bottom:16px">${back}<button class="btn sm" data-act="editProfile" data-pid="${p.id}">${ic('edit')} Bearbeiten</button></div>
+  <div class="card" style="margin-bottom:16px"><div class="hero">${avatar(p, 132)}
+    <div class="grow"><div class="eyebrow">${esc(s.name)} · Nr. ${numOf(s, a.pid)}</div><h1 style="font-size:38px;margin:6px 0">${esc(p.name)}</h1>
+      <div class="row wrap">${champs.includes(a.pid) ? `<span class="pill gold">${ic('archive')} Meister</span>` : ''}${titles ? `<span class="pill gold">${ic('medal')} ${titles}× Meisterschaft</span>` : ''}${ms.wonDays ? `<span class="pill">${ms.wonDays} Spieltag${ms.wonDays > 1 ? 'e' : ''} gewonnen</span>` : ''}${flags(me, s)}</div></div>
+    <div style="text-align:center"><div class="rankbig">${me.rank || '–'}</div><div class="muted" style="text-transform:uppercase;letter-spacing:.14em;font-size:12px">Platz</div></div></div></div>
+  <div class="kpis" style="margin-bottom:16px">
+    <div class="kpi"><div class="v">${ms.points}</div><div class="l">Strafpunkte</div></div>
+    <div class="kpi"><div class="v">${pct(ms.quote)}</div><div class="l">Durak-Quote</div></div>
+    <div class="kpi"><div class="v">${ms.games ? fmt(ms.avg, 3) : '–'}</div><div class="l">Ø Strafpunkte</div></div>
+    <div class="kpi"><div class="v">${ms.games}</div><div class="l">Spiele</div></div>
+    <div class="kpi"><div class="v">${ms.wins}</div><div class="l">Erfolgreich</div></div>
+    <div class="kpi"><div class="v">${ms.losses}</div><div class="l">Niederlagen</div></div>
+    <div class="kpi"><div class="v">${ms.draws}</div><div class="l">Unentschieden</div></div>
+    <div class="kpi"><div class="v">${ms.bestNoLoss}</div><div class="l">Serie ohne Niederlage</div></div>
+    <div class="kpi"><div class="v">${ms.worstLossRun}</div><div class="l">Längste Niederlagenserie</div></div>
+    <div class="kpi"><div class="v">${ms.wonDays}</div><div class="l">Gewonnene Spieltage</div></div>
+  </div>
+  <div class="grid g2" style="margin-bottom:16px">
+    <div class="card"><h2>Platzierungsentwicklung</h2>${lineChart({ pts: rankPts, invert: true, yMin: 1, yMax: n, yTicks: [1, Math.ceil(n / 2), n], marks, label: 'Platz nach Runde' })}<div class="muted" style="font-size:12px">Platz nach jeder abgeschlossenen Runde (oben = besser)</div></div>
+    <div class="card"><h2>Strafpunkteentwicklung</h2>${lineChart({ pts: ptsPts, yMin: 0, yMax: maxPts, yTicks: [0, Math.round(maxPts / 2), maxPts], marks, area: true, label: 'Kumulierte Strafpunkte' })}<div class="muted" style="font-size:12px">Kumulierte Strafpunkte nach Runde</div></div>
+  </div>
+  <div class="grid g2" style="margin-bottom:16px">
+    <div class="card"><h2>Spieltagshistorie</h2><table class="tbl"><thead><tr><th class="l">Spieltag</th><th>Spiele</th><th>Strafp.</th><th>U</th><th>Platz</th></tr></thead><tbody>
+      ${days.map(({ d, r }) => `<tr><td class="l">Spieltag ${d + 1}</td><td>${r ? r.s.games : 0}</td><td class="pts">${r ? r.s.points : 0}</td><td>${r ? r.s.draws : 0}</td><td><b class="${r && r.rank === 1 ? 'gold' : ''}">${r && r.rank ? r.rank + '.' : '–'}</b></td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="card"><h2>Historische Saisons</h2>${hist.length ? `<table class="tbl"><thead><tr><th class="l">Saison</th><th>Platz</th><th>Spiele</th><th>Strafp.</th><th>Ø</th></tr></thead><tbody>${hist.map(h => { const rr = C.seasonRanking(h, { final: isFinished(h) }).rows.find(x => x.pid === a.pid); const ch = isFinished(h) && C.champions(h).includes(a.pid); return `<tr class="click" data-nav="seasonView" data-sid="${h.id}"><td class="l">${esc(h.name)} ${ch ? ic('medal', 'gold') : ''}<div class="muted" style="font-size:11px">${date(h.startedAt)}${isFinished(h) ? '' : ' · läuft'}</div></td><td><b>${rr && rr.rank ? rr.rank + '.' : '–'}</b></td><td>${rr ? rr.s.games : 0}</td><td>${rr ? rr.s.points : 0}</td><td>${rr && rr.s.games ? fmt(rr.s.avg, 2) : '–'}</td></tr>`; }).join('')}</tbody></table>` : '<div class="muted">–</div>'}</div>
+  </div>
+  <div class="card"><h2>Direkter Vergleich</h2><div class="scroll-x"><table class="tbl"><thead><tr><th class="l">Gegner</th><th>gemeinsam</th><th>eigene Durak</th><th>Gegner Durak</th><th>U</th><th>eigene Quote</th><th>Gegner Quote</th><th class="l">Bilanz</th></tr></thead><tbody>
+    ${opps.map(o => { const better = o.h.n ? (o.h.la < o.h.lb ? 'up' : o.h.la > o.h.lb ? 'down' : 'eq') : 'eq'; return `<tr class="click" data-act="openProfile" data-pid="${o.pid}" ${a.sid ? `data-sid="${a.sid}"` : ''}><td class="l"><div class="pl">${NO(s, o.pid)}${avatar(P(o.pid), 30)}<span class="nm">${pname(o.pid)}</span></div></td><td>${o.h.n}</td><td>${o.h.la}</td><td>${o.h.lb}</td><td>${o.h.draws}</td><td>${pct(o.h.qa, 0)}</td><td>${pct(o.h.qb, 0)}</td><td class="l"><span class="delta ${better}">${o.h.n ? (better === 'up' ? 'besser' : better === 'down' ? 'schlechter' : 'ausgeglichen') : 'noch offen'}</span></td></tr>`; }).join('')}
+  </tbody></table></div></div>`;
+};
+
+function profileSheet(pid) {
+  const p = pid ? { ...P(pid) } : { id: null, name: '', photo: null, avatar: freshReg().avatar };
+  st.editP = p;
+  openSheet(profileSheetHTML());
+}
+function profileSheetHTML() {
+  const p = st.editP;
+  const deletable = p.id && !seasonsOf(p.id).length && ![...st.seasons.values()].some(x => x.participants.some(q => q.pid === p.id));
+  return `<div class="sh"><h2>${p.id ? 'Profil bearbeiten' : 'Neues Profil'}</h2><button class="iconbtn" data-act="closeSheet">${ic('x')}</button></div>
+  <div class="row" style="gap:18px;margin-bottom:14px"><label style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px">${avatar(p, 96)}<span class="btn sm">${ic('camera')} Foto</span><input type="file" accept="image/*" id="editPhoto" hidden></label>
+    <div class="field grow"><label>Name</label><input id="editName" value="${esc(p.name)}" maxlength="28"></div></div>
+  <div class="field"><label>Avatar</label><div class="avpick">${SUITS.flatMap(su => AV_COLORS.map(co => `<button type="button" class="${!p.photo && p.avatar && p.avatar.suit === su && p.avatar.color === co ? 'on' : ''}" data-act="editAv" data-suit="${su}" data-color="${co}">${avatar({ name: p.name || ' ', avatar: { suit: su, color: co } }, 40)}</button>`)).join('')}</div></div>
+  <div class="row wrap" style="margin-top:18px">${p.photo ? `<button class="btn sm" data-act="editDropPhoto">${ic('x')} Foto entfernen</button>` : ''}${deletable ? `<button class="btn sm danger" data-act="deleteProfile">${ic('trash')} Profil löschen</button>` : ''}<span class="grow"></span><button class="btn primary" data-act="saveProfile">Speichern</button></div>`;
+}
+
+// ===================== Finanzen, Finale, Archiv, System, Nur-Lese-Anzeige =====================
+VIEWS.finance = (s) => {
+  const c = s.config, f = s.finance || (s.finance = { payments: {}, payouts: {} });
+  const ps = s.participants.slice().sort((a, b) => a.no - b.no);
+  const soll = (+c.fee || 0) * ps.length;
+  const ist = Object.values(f.payments).reduce((a, x) => a + (+x.amount || 0), 0);
+  const dist = (c.payoutDist || []).map(Number).filter(x => x > 0);
+  const plan = isFinished(s) ? C.payoutPlan(s, ist * 100 / 100) : [];
+  const paidOut = Object.values(f.payouts).reduce((a, x) => a + (+x.amount || 0), 0);
+  return `<div class="row wrap between" style="margin-bottom:16px"><div><div class="eyebrow">Rein dokumentarisch</div><h1>Finanzen</h1></div><span class="pill">keine Zahlungs- oder Wettfunktionen</span></div>
+  <div class="kpis" style="margin-bottom:16px">
+    <div class="kpi"><div class="v">${money(c.fee)}</div><div class="l">Teilnahmegebühr</div></div>
+    <div class="kpi"><div class="v">${money(soll)}</div><div class="l">Soll</div></div>
+    <div class="kpi"><div class="v">${money(ist)}</div><div class="l">Eingezahlt (Gewinnpool)</div></div>
+    <div class="kpi"><div class="v">${money(Math.max(0, soll - ist))}</div><div class="l">Offen</div></div>
+    <div class="kpi"><div class="v">${money(paidOut)}</div><div class="l">Ausgezahlt</div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h2>Einzahlungen</h2>${ps.map(p => { const pay = f.payments[p.pid]; return `<div class="toggle" style="border-bottom:1px dashed var(--line)"><div class="row">${NO(s, p.pid)}${avatar(P(p.pid), 34)}<div><b>${pname(p.pid)}</b><div class="muted" style="font-size:12px">${pay ? money(pay.amount) + ' · ' + date(pay.ts) + ' ' + time(pay.ts) : 'nicht bezahlt'}</div></div></div><button class="sw ${pay ? 'on' : ''}" data-act="togglePay" data-pid="${p.pid}"></button></div>`; }).join('')}</div>
+    <div class="stack">
+      <div class="card"><h2>Gewinnverteilung</h2><p class="muted" style="margin-top:-6px;font-size:13px">Vor Saisonbeginn festgelegt. Geteilte Plätze teilen sich die Summe ihrer Anteile.</p>
+        ${dist.length ? dist.map((d, i) => `<div class="row between" style="padding:8px 0;border-bottom:1px dashed var(--line)"><b>${i + 1}. Platz</b><span>${d} % · ${money(ist * d / 100)}</span></div>`).join('') : '<div class="muted">Keine Verteilung festgelegt.</div>'}</div>
+      <div class="card"><h2>Auszahlungen</h2>${isFinished(s) ? (plan.length ? plan.map(x => { const po = f.payouts[x.pid]; return `<div class="toggle" style="border-bottom:1px dashed var(--line)"><div class="row"><b class="num" style="width:30px">${x.rank}.</b>${avatar(P(x.pid), 34)}<div><b>${pname(x.pid)}</b><div class="muted" style="font-size:12px">${money(x.amount)} (${fmt(x.pct, 1)} %)${po ? ' · ausgezahlt ' + date(po.ts) + ' ' + time(po.ts) : ''}</div></div></div><button class="sw ${po ? 'on' : ''}" data-act="togglePayout" data-pid="${x.pid}" data-amount="${x.amount}"></button></div>`; }).join('') : '<div class="muted">Keine Auszahlung vorgesehen.</div>') : '<div class="muted">Die Auszahlungsübersicht entsteht nach Abschluss der Saison aus der Abschlusstabelle.</div>'}</div>
+    </div>
+  </div>`;
+};
+
+// ---------- Saisonabschluss ----------
+function podiumHTML(s, rows) {
+  const by = r => rows.filter(x => x.rank === r);
+  const champs = C.champions(s);
+  const firsts = s.decider && s.decider.winner ? rows.filter(x => x.pid === s.decider.winner) : by(1);
+  const rest = rows.filter(x => x.rank != null && !firsts.some(f => f.pid === x.pid));
+  const second = rest.filter(x => x.rank === Math.min(...rest.map(r => r.rank)));
+  const rest2 = rest.filter(x => !second.includes(x));
+  const third = rest2.length ? rest2.filter(x => x.rank === Math.min(...rest2.map(r => r.rank))) : [];
+  const col = (cls, list, label) => `<div class="pod ${cls}"><div class="who">${list.map(x => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:8px">${avatar(P(x.pid), cls === 'p1' ? 96 : 72)}<span class="nm">${pname(x.pid)}</span><span class="muted" style="font-size:12px">${x.s.points} SP · Ø ${fmt(x.s.avg, 2)}</span></div>`).join('') || '<div class="muted">–</div>'}</div><div class="blk">${label}</div></div>`;
+  void champs;
+  return `<div class="podium">${col('p2', second, second[0] ? second[0].rank : 2)}${col('p1', firsts, 1)}${col('p3', third, third[0] ? third[0].rank : 3)}</div>`;
+}
+const AWARD_IC = { champion: 'archive', unbreakable: 'flame', consistency: 'medal', comeback: 'up', durak: 'spade' };
+function finaleBody(s, readOnly) {
+  const { rows } = C.seasonRanking(s, { final: true });
+  const champs = C.champions(s);
+  const tie1 = rows.filter(x => x.rank === 1);
+  const aw = C.awards(s, champs);
+  const mx = C.pairMatrix(s);
+  const v = C.validateSchedule(s.schedule, s.participants.map(p => p.pid), s.config);
+  const reached = C.coverageReachedAt(s);
+  const deciderBox = tie1.length > 1 ? (s.decider ? `<div class="card flat" style="border-color:rgba(74,134,216,.5)"><h3>Entscheidungsspiel dokumentiert</h3><p class="muted">${esc(s.decider.rule)}</p><p>Sieger: <b class="gold">${pname(s.decider.winner)}</b> · ${date(s.decider.ts)} ${time(s.decider.ts)}${s.decider.note ? ' · ' + esc(s.decider.note) : ''}</p><p class="muted" style="font-size:13px">Die regulären Saisonstatistiken bleiben unverändert.</p>${readOnly ? '' : `<button class="btn sm" data-act="deciderReset">Entscheidungsspiel entfernen</button>`}</div>`
+    : `<div class="card flat" style="border-color:rgba(217,168,78,.5)"><h3>Gleichstand um die Meisterschaft</h3><p class="muted">${tie1.map(x => pname(x.pid)).join(', ')} teilen sich Platz 1 – auch nach allen Tiebreakern. Ohne Entscheidungsspiel gilt eine gemeinsame Meisterschaft.</p>
+      ${readOnly ? '' : `<p style="font-size:14px"><b>Vorab festgelegte Regel:</b> ${esc(s.config.deciderRule || '–')}</p><div class="field" style="margin:10px 0"><label>Notiz (optional)</label><input id="deciderNote" placeholder="z. B. Entscheidungsspiel um 23:40"></div><div class="row wrap">${tie1.map(x => `<button class="btn goldb" data-act="deciderSet" data-pid="${x.pid}">Sieger: ${pname(x.pid)}</button>`).join('')}</div>`}</div>`) : '';
+  return `
+  <section class="card" style="text-align:center;margin-bottom:16px;background:radial-gradient(600px 300px at 50% 0%,rgba(217,168,78,.18),transparent 70%),linear-gradient(180deg,var(--card),var(--bg2))">
+    <div class="eyebrow">${esc(s.name)} · Meisterehrung</div>
+    <div style="margin:14px 0">${TROPHY}</div>
+    <h1 style="font-size:clamp(26px,4.5vw,46px);text-transform:uppercase;letter-spacing:.08em">${champs.length > 1 ? 'Durak Champions' : 'Durak Champion'}</h1>
+    <div style="font-size:clamp(22px,3.4vw,34px);font-weight:900;color:var(--gold2);margin-top:6px">${champs.map(pname).join(' & ')}</div>
+    ${podiumHTML(s, rows)}
+  </section>
+  ${deciderBox ? `<div style="margin-bottom:16px">${deciderBox}</div>` : ''}
+  <div class="card" style="margin-bottom:16px"><h2>Auszeichnungen</h2><div class="grid g2">${aw.map(x => `<div class="award"><span class="ic">${ic(AWARD_IC[x.id] || 'medal')}</span><div class="grow"><b>${esc(x.title)}</b><div class="muted" style="font-size:13px">${esc(x.desc)}${x.value ? ' · ' + esc(x.value) : ''}</div><div style="margin-top:4px">${x.winners.map(pid => `<span class="chip" style="min-height:34px;margin:2px 4px 2px 0">${avatar(P(pid), 24)}${pname(pid)}</span>`).join('')}${x.winners.length > 1 ? '<span class="flag tb">geteilt</span>' : ''}</div></div></div>`).join('')}</div></div>
+  <div class="grid g2" style="margin-bottom:16px">
+    <div class="card"><h2>Begegnungsmatrix</h2><div class="kpis"><div class="kpi"><div class="v">${fmt(mx.pct, 0)} %</div><div class="l">Abdeckung</div></div><div class="kpi"><div class="v">${reached >= 0 ? 'ST ' + (s.schedule.rounds[reached].day + 1) + ' R ' + (s.schedule.rounds[reached].roundInDay + 1) : '–'}</div><div class="l">vollständig ab</div></div></div>
+      <p class="muted" style="font-size:13px;margin:12px 0 0">Begegnungen je Paar: ${Object.entries(v.hist).map(([k, c]) => `${c} Paare ${k}×`).join(' · ')} · identische Dreiergruppen: ${v.dupTriples}</p></div>
+    <div class="card"><h2>Saisonzahlen</h2><div class="kpis"><div class="kpi"><div class="v">${C.gamesOf(s).length}</div><div class="l">Tischergebnisse</div></div><div class="kpi"><div class="v">${C.gamesOf(s).length * 3}</div><div class="l">Teilnahmen</div></div><div class="kpi"><div class="v">${C.gamesOf(s).filter(g => g.draw).length}</div><div class="l">Unentschieden</div></div></div></div>
+  </div>
+  <div class="card" style="margin-bottom:16px"><h2>Abschlusstabelle</h2><div class="scroll-x"><table class="tbl"><thead><tr><th class="l">Pl.</th><th class="l">Spieler</th><th>Spiele</th><th>S</th><th>N</th><th>U</th><th>Strafp.</th><th>Ø</th><th>Quote</th><th>SG</th><th class="l">Hinweis</th></tr></thead><tbody>
+    ${rows.map(x => `<tr class="click ${x.rank && x.rank <= 3 ? 'top' + x.rank : ''}" data-act="openProfile" data-pid="${x.pid}" ${readOnly ? `data-sid="${s.id}"` : ''}><td class="l rk">${rankCell(x)}</td><td class="l"><div class="pl">${NO(s, x.pid)}${avatar(P(x.pid), 32)}<span class="nm">${pname(x.pid)}</span></div></td><td>${x.s.games}</td><td>${x.s.wins}</td><td>${x.s.losses}</td><td>${x.s.draws}</td><td class="pts">${x.s.points}</td><td>${x.s.games ? fmt(x.s.avg, 3) : '–'}</td><td>${pct(x.s.quote)}</td><td>${x.s.wonDays}</td><td class="l">${flags(x, s)}</td></tr>`).join('')}
+  </tbody></table></div></div>
+  <div class="card"><h2>Persönliche Saisonstatistiken</h2><div class="cards-grid">${rows.map(x => `<button class="pcard" data-act="openProfile" data-pid="${x.pid}" ${readOnly ? `data-sid="${s.id}"` : ''}>${avatar(P(x.pid), 64)}<span class="nm">${pname(x.pid)}</span><span class="muted" style="font-size:13px">${x.rank || '–'}. Platz · ${x.s.points} SP · Serie ${x.s.bestNoLoss}</span></button>`).join('')}</div></div>`;
+}
+VIEWS.finale = (s) => {
+  if (!isFinished(s)) return `<div class="card empty">Die Saison läuft noch.</div>`;
+  return `<div class="row wrap between" style="margin-bottom:16px"><div><div class="eyebrow">Saisonabschluss</div><h1>Finale</h1></div>
+    <div class="row wrap"><button class="btn sm" data-nav="deckel">${ic('deckel')} Bierdeckel</button><button class="btn sm" data-act="csv" data-sid="${s.id}">${ic('down')} CSV</button><button class="btn sm" data-act="exportSeason" data-sid="${s.id}">${ic('down')} JSON</button><button class="btn goldb sm" data-act="archiveSeason">${ic('archive')} Saison archivieren</button></div></div>
+  ${finaleBody(s, false)}`;
+};
+VIEWS.finale.after = (s) => { if (s && isFinished(s) && !st.finaleShown) { st.finaleShown = s.id; suitRain(48); } };
+
+// ---------- Archiv ----------
+const doneSeasons = () => [...st.seasons.values()].filter(x => x.status === 'finished' || x.status === 'archived').sort((a, b) => (b.finishedAt || 0) - (a.finishedAt || 0));
+VIEWS.archive = (s, a) => {
+  const tab = a.tab || 'seasons';
+  const tabs = [['seasons', 'Saisons'], ['eternal', 'Ewige Tabelle'], ['champions', 'Meister'], ['records', 'Rekorde'], ['compare', 'Vergleich']];
+  const ds = doneSeasons();
+  const head = `<div class="row wrap between" style="margin-bottom:16px"><div><div class="eyebrow">Saisonarchiv</div><h1>Archiv</h1></div><div class="seg">${tabs.map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-nav="archive" data-tab="${k}">${l}</button>`).join('')}</div></div>`;
+  if (tab === 'seasons') {
+    const all = [...st.seasons.values()].filter(x => x.status !== 'setup').sort((x, y) => (y.startedAt || 0) - (x.startedAt || 0));
+    return head + (all.length ? `<div class="cards-grid">${all.map(x => { const ch = isFinished(x) ? C.champions(x) : []; return `<button class="pcard" data-nav="seasonView" data-sid="${x.id}" style="align-items:flex-start;text-align:left"><span class="eyebrow">${date(x.startedAt)}</span><span class="nm">${esc(x.name)}</span><span class="pill ${x.status === 'archived' ? '' : x.status === 'finished' ? 'gold' : 'red'}">${{ running: 'läuft', finished: 'abgeschlossen', archived: 'archiviert' }[x.status]}</span><span class="muted" style="font-size:13px">${x.participants.length} Spieler · ${x.closedRounds}/${totalRounds(x)} Runden</span>${ch.length ? `<span class="row" style="gap:6px">${ic('medal', 'gold')}<b>${ch.map(pname).join(' & ')}</b></span>` : ''}</button>`; }).join('')}</div>` : `<div class="card empty">Noch keine Saison gespielt.</div>`);
+  }
+  if (!ds.length) return head + `<div class="card empty">Statistiken erscheinen nach der ersten abgeschlossenen Saison.</div>`;
+  const et = C.eternal(ds);
+  if (tab === 'eternal') {
+    return head + `<div class="card"><div class="scroll-x"><table class="tbl"><thead><tr><th class="l">#</th><th class="l">Spieler</th><th>Titel</th><th>Saisons</th><th>Spiele</th><th>S</th><th>N</th><th>U</th><th>Ø Strafp.</th><th>Quote</th><th>SG</th><th>bester Platz</th></tr></thead><tbody>
+      ${et.rows.map((e, i) => `<tr class="click ${i < 3 ? 'top' + (i + 1) : ''}" data-act="openProfile" data-pid="${e.pid}"><td class="l rk">${i + 1}.</td><td class="l"><div class="pl">${avatar(P(e.pid), 32)}<span class="nm">${pname(e.pid)}</span></div></td><td class="pts gold">${e.titles}</td><td>${e.seasons}</td><td>${e.games}</td><td>${e.wins}</td><td>${e.losses}</td><td>${e.draws}</td><td>${fmt(e.avg, 3)}</td><td>${pct(e.quote)}</td><td>${e.dayWins}</td><td>${e.bestRank ? e.bestRank + '.' : '–'}</td></tr>`).join('')}
+    </tbody></table></div><p class="muted" style="font-size:13px;margin:12px 0 0">Sortierung: Meistertitel, dann Strafpunkteschnitt über alle abgeschlossenen Saisons.</p></div>`;
+  }
+  if (tab === 'champions') {
+    return head + `<div class="stack">${ds.map(x => { const ch = C.champions(x); return `<button class="card flat row" style="width:100%;text-align:left" data-nav="seasonView" data-sid="${x.id}">${ic('archive', 'gold')}<div class="grow"><b>${esc(x.name)}</b><div class="muted" style="font-size:13px">${date(x.finishedAt)} · ${x.participants.length} Spieler${x.decider ? ' · Entscheidungsspiel' : ''}</div></div><div class="row">${ch.map(pid => `${avatar(P(pid), 40)}<b>${pname(pid)}</b>`).join(' ')}</div></button>`; }).join('')}</div>`;
+  }
+  if (tab === 'records') {
+    const rec = et.records;
+    const top = (fn, filter, label, val) => { const L = rec.filter(filter || (() => true)); if (!L.length) return ''; const best = L.reduce((m, r) => fn(r) > fn(m) ? r : m, L[0]); const v = fn(best); const all = L.filter(r => fn(r) === v); return `<div class="award"><span class="ic">${ic('medal')}</span><div class="grow"><b>${label}</b><div class="muted" style="font-size:13px">${val(best)}</div><div>${all.map(r => `<span class="chip" style="min-height:34px;margin:2px 4px 2px 0">${avatar(P(r.pid), 24)}${pname(r.pid)} <span class="muted" style="font-size:12px">${esc(r.season.name)}</span></span>`).join('')}</div></div></div>`; };
+    const eTop = (fn, label, val) => { if (!et.rows.length) return ''; const v = Math.max(...et.rows.map(fn)); const all = et.rows.filter(r => fn(r) === v); return `<div class="award"><span class="ic">${ic('archive')}</span><div class="grow"><b>${label}</b><div class="muted" style="font-size:13px">${val(v)}</div><div>${all.map(r => `<span class="chip" style="min-height:34px;margin:2px 4px 2px 0">${avatar(P(r.pid), 24)}${pname(r.pid)}</span>`).join('')}</div></div></div>`; };
+    return head + `<div class="grid g2">
+      ${top(r => r.s.bestNoLoss, null, 'Längste Serie ohne Niederlage', r => r.s.bestNoLoss + ' Spiele in Folge')}
+      ${top(r => -r.s.avg, r => r.s.games >= Math.max(1, +r.season.config.minGames || 1), 'Bester Saisonschnitt', r => 'Ø ' + fmt(r.s.avg, 3) + ' Strafpunkte je Spiel')}
+      ${top(r => r.s.wonDays || 0, null, 'Meiste Spieltagssiege in einer Saison', r => (r.s.wonDays || 0) + ' Spieltage')}
+      ${top(r => r.s.worstLossRun, null, 'Längste Niederlagenserie', r => r.s.worstLossRun + ' Niederlagen in Folge')}
+      ${eTop(r => r.titles, 'Meiste Meisterschaften', v => v + ' Titel')}
+      ${eTop(r => r.games, 'Meiste absolvierte Spiele', v => v + ' Spiele')}
+    </div>`;
+  }
+  // Vergleich
+  const A = st.seasons.get(a.a) || ds[1] || ds[0], B = st.seasons.get(a.b) || ds[0];
+  const stat = x => { const g = C.gamesOf(x); const ch = C.champions(x); const mx = C.pairMatrix(x); return [['Datum', date(x.startedAt)], ['Teilnehmer', x.participants.length], ['Spieltage × Runden', x.config.days + ' × ' + x.config.roundsPerDay], ['Tischergebnisse', g.length], ['Unentschieden', g.filter(q => q.draw).length + ' (' + pct(g.length ? g.filter(q => q.draw).length / g.length * 100 : null, 0) + ')'], ['Meister', ch.map(p => esc(P(p).name)).join(' & ')], ['Begegnungsabdeckung', fmt(mx.pct, 0) + ' %'], ['Dauer', x.startedAt && x.finishedAt ? dur((x.finishedAt - x.startedAt) / 60000) : '–']]; };
+  const sel = (key, cur) => `<select data-cmp="${key}" style="min-height:48px;border-radius:12px;background:var(--bg2);border:1px solid var(--line2);padding:0 12px">${ds.map(x => `<option value="${x.id}" ${x.id === cur.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>`;
+  const sa = stat(A), sb = stat(B);
+  return head + `<div class="card"><div class="row wrap" style="margin-bottom:14px">${sel('a', A)}<span class="muted">vs.</span>${sel('b', B)}</div><table class="tbl"><tbody>${sa.map((r, i) => `<tr><td class="l muted">${r[0]}</td><td class="l"><b>${r[1]}</b></td><td class="l"><b>${sb[i][1]}</b></td></tr>`).join('')}</tbody></table></div>`;
+};
+
+VIEWS.seasonView = (s0, a) => {
+  const s = st.seasons.get(a.sid);
+  if (!s) return `<div class="card empty">Saison nicht gefunden.</div>`;
+  const active = st.meta.activeSeasonId === s.id;
+  const actions = `<div class="row wrap"><button class="btn sm" data-nav="archive">Zurück</button><button class="btn sm" data-act="csv" data-sid="${s.id}">${ic('down')} CSV</button><button class="btn sm" data-act="exportSeason" data-sid="${s.id}">${ic('down')} JSON</button>
+    ${s.status === 'archived' && !st.meta.activeSeasonId ? `<button class="btn sm" data-act="reopenArchived" data-sid="${s.id}">${ic('edit')} Zur Korrektur öffnen</button>` : ''}
+    ${active ? `<button class="btn sm" data-nav="${isFinished(s) ? 'finale' : 'live'}">Zur aktiven Saison</button>` : ''}
+    ${!active ? `<button class="btn sm danger" data-act="deleteSeason" data-sid="${s.id}">${ic('trash')} Löschen</button>` : ''}</div>`;
+  const head = `<div class="row wrap between" style="margin-bottom:16px"><div><div class="eyebrow">${date(s.startedAt)} · ${{ running: 'läuft', finished: 'abgeschlossen', archived: 'archiviert' }[s.status] || ''}</div><h1>${esc(s.name)}</h1></div>${actions}</div>`;
+  if (!isFinished(s)) { const { rows } = C.seasonRanking(s); return head + `<div class="card"><h2>Zwischenstand</h2>${standingsCompact(s, rows, null)}</div>`; }
+  return head + finaleBody(s, true);
+};
+
+// ---------- System ----------
+VIEWS.system = (s) => {
+  const lb = st.meta.lastBackup;
+  return `<div class="row wrap between" style="margin-bottom:16px"><div><div class="eyebrow">Station</div><h1>System</h1></div><span class="pill">Version ${APP_VERSION}</span></div>
+  <div class="grid g2">
+    <div class="stack">
+      <div class="card"><h2>Datensicherung</h2>
+        <p class="muted" style="margin-top:-6px;font-size:14px">Letzte externe Sicherung: <b>${lb ? date(lb) + ' ' + time(lb) : 'noch keine'}</b></p>
+        <div class="stack">
+          <button class="btn primary block" data-act="backup">${ic('down')} Vollständiges Backup (JSON)</button>
+          <label class="btn block">${ic('up')} Backup wiederherstellen<input type="file" accept="application/json,.json" id="importFile" hidden></label>
+          ${s && s.status !== 'setup' ? `<div class="row"><button class="btn grow" data-act="exportSeason" data-sid="${s.id}">${ic('down')} Aktuelle Saison</button><button class="btn grow" data-act="csv" data-sid="${s.id}">${ic('down')} Rangliste CSV</button></div>` : ''}
+        </div></div>
+      <div class="card"><h2>Speicher</h2><div id="storeInfo" class="muted">wird ermittelt …</div>
+        <button class="btn sm" style="margin-top:12px" data-act="persist">Dauerhaften Speicher anfordern</button></div>
+      <div class="card"><h2>Anzeige</h2>
+        <div class="toggle"><div><b>Vollbildmodus</b><div class="muted" style="font-size:13px">für Touchboard und Smartphone</div></div><button class="btn sm" data-act="fullscreen">${ic('full')} Umschalten</button></div>
+        <div class="toggle"><div><b>WLAN-Tabellenanzeige (optional)</b><div class="muted" style="font-size:13px">Nur-Lese-Ansicht für weitere Geräte im lokalen WLAN. Erfordert den mitgelieferten <code>server.py</code>; für den Ligabetrieb nicht nötig.</div><div id="wlanInfo" style="font-size:13px;margin-top:6px"></div></div><button class="sw ${st.meta.wlan ? 'on' : ''}" data-act="toggleWlan"></button></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card"><h2>Grenzen der Browser-Speicherung</h2><ul class="issues" style="font-size:14px;line-height:1.5">
+        <li><span class="dot ok"></span><span>Alle Daten liegen in der IndexedDB dieses Browsers auf diesem Gerät; nach jeder Eingabe wird automatisch gespeichert. Zusätzlich hält die App einen Spiegel der aktiven Saison im localStorage.</span></li>
+        <li><span class="dot warn"></span><span>Speicher gehört zu genau einer Adresse (Origin): Wer die App einmal über <code>file://</code> und einmal über <code>http://…</code> öffnet, sieht zwei getrennte Datenbestände.</span></li>
+        <li><span class="dot warn"></span><span>„Browserdaten löschen“, privater Modus, Deinstallation des Browsers oder Speicherknappheit (Android kann ungeschützten Speicher räumen) entfernen die Daten.</span></li>
+        <li><span class="dot ok"></span><span>„Dauerhaften Speicher anfordern“ schützt vor automatischem Räumen, sofern der Browser zustimmt.</span></li>
+        <li><span class="dot ok"></span><span>Empfehlung: vor dem Ligaabend und nach jedem Spieltag ein JSON-Backup exportieren und auf einem zweiten Gerät ablegen.</span></li>
+      </ul></div>
+      <div class="card"><h2>Saison verwalten</h2>${s ? `<p class="muted" style="margin-top:-6px">Aktiv: <b>${esc(s.name)}</b> (${{ setup: 'Aufbau', running: 'läuft', finished: 'abgeschlossen' }[s.status]})</p><button class="btn danger block" data-act="deleteActive">${ic('trash')} Aktive Saison löschen</button>` : '<div class="muted">Keine aktive Saison.</div>'}</div>
+    </div>
+  </div>`;
+};
+VIEWS.system.after = async () => {
+  const el = $('#storeInfo');
+  if (el) {
+    let txt = `Speichermodus: <b>${DB.mode === 'indexeddb' ? 'IndexedDB' : 'localStorage (Rückfall)'}</b>`;
+    try {
+      if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); txt += ` · belegt ${(e.usage / 1048576).toFixed(2)} MB von ca. ${(e.quota / 1048576).toFixed(0)} MB`; }
+      if (navigator.storage && navigator.storage.persisted) txt += ` · dauerhaft: <b>${(await navigator.storage.persisted()) ? 'ja' : 'nein'}</b>`;
+    } catch (e) { /* nicht verfügbar */ }
+    txt += ` · ${st.players.size} Profile, ${st.seasons.size} Saisons`;
+    el.innerHTML = txt;
+  }
+  const w = $('#wlanInfo');
+  if (w && st.meta.wlan) {
+    try { const r = await offlineRequest('api/ping', { cache: 'no-store' }); st.wlanOk = r.ok; } catch (e) { st.wlanOk = false; }
+    const url = location.origin + location.pathname + '?view=tabelle';
+    w.innerHTML = st.wlanOk ? `<span class="green">Server erreichbar.</span> Anzeige-Adresse: <b>${esc(url.replace('localhost', 'IP-DER-STATION').replace('127.0.0.1', 'IP-DER-STATION'))}</b>` : `<span style="color:#f3b27a">Kein Server erreichbar – App wurde nicht über server.py geöffnet. Der Ligabetrieb ist davon nicht betroffen.</span>`;
+  }
+};
+
+// ---------- Nur-Lese-Anzeige (?view=tabelle) ----------
+function roView() {
+  document.title = 'ORBIT DURAK LEAGUE – Tabelle';
+  const app = $('#app'); app.style.display = 'block';
+  const draw = (d, err) => {
+    if (!d) { app.innerHTML = `<div class="view-ro"><div class="card empty"><h2>Warte auf Daten der Turnierstation …</h2><p class="muted">${err ? esc(err) : ''}</p></div></div>`; return; }
+    app.innerHTML = `<div class="view-ro"><div class="row wrap between" style="margin-bottom:18px"><div class="logo"><span class="mark"><svg viewBox="0 0 24 24"><path d="${SUIT.spade}"/></svg></span><span>Orbit Durak<small>League</small></span></div>
+      <div class="row wrap"><span class="pill gold">${esc(d.season)}</span><span class="pill red">${d.status === 'running' ? `Spieltag ${d.day} · Runde ${d.round}/${d.roundsPerDay}` : 'Saison abgeschlossen'}</span><span class="pill">Stand ${time(d.ts)}</span></div></div>
+      <div class="livegrid"><div class="card"><h2>Ligatabelle</h2><table class="tbl"><thead><tr><th class="l">Pl.</th><th class="l">Spieler</th><th>Spiele</th><th>Strafp.</th><th>Ø</th><th>Quote</th></tr></thead><tbody>
+        ${d.rows.map(r => `<tr class="${r.rank && r.rank <= 3 ? 'top' + r.rank : ''}"><td class="l rk">${r.rank || '–'}</td><td class="l"><div class="pl"><span class="no">${r.no}</span><span class="nm" style="font-size:18px">${esc(r.name)}</span>${r.flag ? `<span class="flag">${r.flag}</span>` : ''}</div></td><td>${r.games}</td><td class="pts">${r.points}</td><td>${r.games ? fmt(r.avg, 2) : '–'}</td><td>${r.games ? fmt(r.quote, 1) + ' %' : '–'}</td></tr>`).join('')}
+      </tbody></table></div>
+      <div class="card"><h2>Aktuelle Tische</h2>${d.tables.length ? d.tables.map(t => `<div class="row" style="padding:8px 0;border-bottom:1px dashed var(--line)"><b style="width:80px">Tisch ${t.t}</b><span class="grow">${t.players.map(p => `<span class="no">${p.no}</span> ${esc(p.name)}`).join(' · ')}</span>${t.done ? ic('check', 'green') : ''}</div>`).join('') : '<div class="muted">–</div>'}
+      ${d.pauses.length ? `<p class="muted">Pause: ${d.pauses.map(p => p.no + ' ' + esc(p.name)).join(', ')}</p>` : ''}</div></div>
+      <p class="muted" style="text-align:center;margin-top:18px;font-size:13px">Schreibgeschützte Anzeige · aktualisiert automatisch</p></div>`;
+  };
+  const poll = () => offlineRequest('api/snapshot', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(new Error('Keine Daten (' + r.status + ')'))).then(d => draw(d)).catch(e => draw(null, e.message));
+  draw(null); poll(); setInterval(poll, 4000);
+}
+
+// ===================== Ereignisse & Start =====================
+const A = {};
+
+A.editionMenu=()=>editionMenu();
+A.switchEdition=async data=>{
+  const target=EDITIONS.find(e=>e.id===data.edition);
+  if(!target||target.id===EDITION||st.editionSwitching)return;
+  st.editionSwitching=true;
+  try{
+    clearTimeout(cfgTimer);
+    const s=season();
+    if(s){
+      // Wait for a committed write of the current state before changing documents.
+      await saveSeason(s);
+    }
+    if(st.saveErr){toast('Speicherfehler – vor dem Wechsel bitte ein Backup erstellen.');return;}
+    try{localStorage.setItem(EDITION_KEY,target.id);}catch(e){}
+    location.assign(target.url);
+  }catch(e){saveFail(e);toast('Versionswechsel abgebrochen.');}
+  finally{st.editionSwitching=false;}
+};
+
+A.toastAction = async () => { const t = st.toast; st.toast = null; renderToast(); if (t && t.action) await t.action.fn(); };
+A.closeSheet = () => closeSheet();
+A.scrim = (d, el, ev) => { if (ev.target === el) closeSheet(); };
+A.confirmOk = async () => { const fn = window.__confirm; window.__confirm = null; closeSheet(); if (fn) await fn(); };
+A.fullscreen = () => {
+  const d = document;
+  if (!d.fullscreenElement && !d.webkitFullscreenElement) { const e = d.documentElement; (e.requestFullscreen || e.webkitRequestFullscreen || (() => {})).call(e); }
+  else (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+};
+A.newSeason = async () => {
+  const cur = season();
+  if (cur && cur.status !== 'archived') { toast('Es gibt bereits eine aktive Saison.'); go(cur.status === 'setup' ? 'setup' : 'live'); return; }
+  const s = newSeasonObj();
+  st.seasons.set(s.id, s); st.meta.activeSeasonId = s.id; st.reg = null;
+  await saveMeta(); await saveSeason(s); go('setup');
+};
+A.setupStep = async (d) => {
+  const s = season(); if (!s) return;
+  if (d.step !== 'config') {
+    const c = s.config;
+    if (!(c.numPlayers >= 3 && c.tables >= 1 && c.days >= 1 && c.roundsPerDay >= 1)) { toast('Bitte gültige Parameter eingeben (mind. 3 Teilnehmer, 1 Tisch, 1 Spieltag, 1 Runde).'); return; }
+    if (s.participants.length > c.numPlayers) { toast(`Bereits ${s.participants.length} registriert – Teilnehmerzahl erhöhen oder Spieler entfernen.`); return; }
+  }
+  if (d.step === 'plan' && s.participants.length < 3) { toast('Mindestens drei Spieler registrieren.'); return; }
+  s.step = d.step; await saveSeason(s); go('setup');
+};
+A.toggleFinance = async () => { const s = season(); s.config.financeEnabled = !s.config.financeEnabled; await saveSeason(s); render(); };
+A.pickAv = (d) => { st.reg.avatar = { suit: d.suit, color: d.color }; st.reg.photo = null; render(); };
+A.dropPhoto = () => { st.reg.photo = null; render(); };
+A.regKnown = async (d) => { await registerPlayer(season(), d.pid); render(); toast(`${esc(P(d.pid).name)} registriert – Nr. ${numOf(season(), d.pid)}`); };
+A.unregister = async (d) => {
+  const s = season();
+  s.participants = s.participants.filter(p => p.pid !== d.pid).sort((a, b) => a.no - b.no).map((p, i) => ({ pid: p.pid, no: i + 1 }));
+  s.schedule = null; s.validation = null; await saveSeason(s); render();
+};
+A.regen = async () => { const s = season(); s.schedule = null; render(); setTimeout(() => generatePlan(s), 60); };
+A.startSeason = () => startSeason(season());
+A.setResult = (d) => { const s = season(); setResult(s, s.closedRounds, +d.t, d.pid); };
+A.clearResult = (d) => clearResult(season(), +d.t);
+A.closeRound = () => closeRound(season());
+A.dayEvalDeckel = (d) => { closeOverlay(); go('deckel', { day: +d.day }); };
+A.dayEvalNext = () => { closeOverlay(); const s = season(); go(isFinished(s) ? 'finale' : 'live'); };
+A.openProfile = (d) => go('profile', { pid: d.pid, sid: d.sid || null });
+A.newProfile = () => profileSheet(null);
+A.editProfile = (d) => profileSheet(d.pid);
+A.editAv = (d) => { st.editP.name = ($('#editName') || {}).value || st.editP.name; st.editP.avatar = { suit: d.suit, color: d.color }; st.editP.photo = null; openSheet(profileSheetHTML()); };
+A.editDropPhoto = () => { st.editP.name = ($('#editName') || {}).value || st.editP.name; st.editP.photo = null; openSheet(profileSheetHTML()); };
+A.saveProfile = async () => {
+  const p = st.editP; p.name = ($('#editName').value || '').trim();
+  if (!p.name) { toast('Bitte einen Namen eingeben.'); return; }
+  if ([...st.players.values()].some(q => q.id !== p.id && q.name.toLowerCase() === p.name.toLowerCase())) { toast('Dieser Name ist bereits vergeben.'); return; }
+  if (!p.id) { p.id = uid(); p.createdAt = Date.now(); }
+  st.players.set(p.id, p); await savePlayer(p); closeSheet(); render(); toast('Profil gespeichert');
+};
+A.deleteProfile = () => {
+  const p = st.editP;
+  confirmSheet('Profil löschen?', `Das Profil <b>${esc(p.name)}</b> wird dauerhaft entfernt.`, 'Löschen', async () => { st.players.delete(p.id); await DB.del('players', p.id); render(); toast('Profil gelöscht'); }, true);
+};
+A.mxSel = (d) => { st.args = { ...st.args, sel: [d.a, d.b] }; lastView = 'matrix' + JSON.stringify(st.args); render(); };
+A.deckelCheck = (d) => deckelCheck(season(), +d.day, d.pid);
+A.deckelDiff = (d) => deckelDiffSheet(season(), +d.day, d.pid);
+A.deckelReset = (d) => confirmSheet('Abgleich zurücksetzen?', `Alle Haken für Spieltag ${+d.day + 1} werden entfernt. Ergebnisse bleiben unverändert.`, 'Zurücksetzen', async () => { const s = season(); if (s.bierdeckel) delete s.bierdeckel[+d.day]; await saveSeason(s); render(); });
+A.editResult = (d) => { const s = season(); if (!s || s.status === 'archived') return; editResultSheet(s, +d.r, +d.t); };
+A.sheetSet = async (d) => { const s = season(); await setResult(s, +d.r, +d.t, d.pid); closeSheet(); render(); };
+A.csv = (d) => { const s = d.sid ? st.seasons.get(d.sid) : season(); if (!s) return; download(`rangliste-${slug(s.name)}.csv`, csvStandings(s), 'text/csv;charset=utf-8'); };
+A.exportSeason = (d) => {
+  const s = d.sid ? st.seasons.get(d.sid) : season(); if (!s) return;
+  const players = s.participants.map(p => st.players.get(p.pid)).filter(Boolean);
+  download(`saison-${slug(s.name)}.json`, JSON.stringify({ app: 'orbit-durak-league', type: 'season', version: APP_VERSION, exportedAt: new Date().toISOString(), season: s, players }, null, 1));
+};
+A.backup = async () => {
+  const data = { app: 'orbit-durak-league', type: 'backup', version: APP_VERSION, exportedAt: new Date().toISOString(), players: [...st.players.values()], seasons: [...st.seasons.values()], meta: st.meta };
+  download(`orbit-durak-backup-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`, JSON.stringify(data));
+  st.meta.lastBackup = Date.now(); await saveMeta(); render();
+};
+A.persist = async () => {
+  try { const ok = navigator.storage && navigator.storage.persist ? await navigator.storage.persist() : false; toast(ok ? 'Dauerhafter Speicher gewährt.' : 'Der Browser hat dauerhaften Speicher nicht gewährt – regelmäßig Backups exportieren.'); } catch (e) { toast('Nicht unterstützt.'); }
+  render();
+};
+A.toggleWlan = async () => { st.meta.wlan = !st.meta.wlan; await saveMeta(); if (st.meta.wlan && season()) pushSnapshot(season()); render(); };
+A.togglePay = async (d) => {
+  const s = season(); const f = s.finance;
+  if (f.payments[d.pid]) delete f.payments[d.pid]; else f.payments[d.pid] = { amount: +s.config.fee || 0, ts: Date.now() };
+  await saveSeason(s); render();
+};
+A.togglePayout = async (d) => {
+  const s = season(); const f = s.finance;
+  if (f.payouts[d.pid]) delete f.payouts[d.pid]; else f.payouts[d.pid] = { amount: +d.amount, ts: Date.now() };
+  await saveSeason(s); render();
+};
+A.deciderSet = async (d) => {
+  const s = season();
+  const tie = C.seasonRanking(s, { final: true }).rows.filter(x => x.rank === 1).map(x => x.pid);
+  s.decider = { rule: s.config.deciderRule || '', participants: tie, winner: d.pid, note: ($('#deciderNote') || {}).value || '', ts: Date.now() };
+  log(s, 'decider', { winner: d.pid }); await saveSeason(s); render(); suitRain(30);
+};
+A.deciderReset = async () => { const s = season(); s.decider = null; await saveSeason(s); render(); };
+A.archiveSeason = () => confirmSheet('Saison archivieren?', 'Die Saison wird ins Archiv übernommen und die Station ist frei für eine neue Saison. Korrekturen sind später über das Archiv weiterhin möglich.', 'Archivieren', async () => {
+  const s = season(); s.status = 'archived'; s.archivedAt = Date.now(); await saveSeason(s);
+  st.meta.activeSeasonId = null; await saveMeta(); try { localStorage.removeItem('durakis-public-odl-mirror'); } catch (e) { /* egal */ }
+  st.finaleShown = null; go('archive'); toast('Saison archiviert');
+});
+A.reopenArchived = async (d) => {
+  const s = st.seasons.get(d.sid); if (!s || st.meta.activeSeasonId) return;
+  s.status = isFinished(s) ? 'finished' : 'running'; st.meta.activeSeasonId = s.id; await saveMeta(); await saveSeason(s); go(isFinished(s) ? 'finale' : 'live');
+};
+A.deleteSeason = (d) => {
+  const s = st.seasons.get(d.sid);
+  confirmSheet('Saison löschen?', `<b>${esc(s.name)}</b> wird dauerhaft gelöscht – inklusive aller Ergebnisse. Vorher ein Backup exportieren!`, 'Endgültig löschen', async () => { st.seasons.delete(s.id); await DB.del('seasons', s.id); go('archive'); toast('Saison gelöscht'); }, true);
+};
+A.deleteActive = () => {
+  const s = season(); if (!s) return;
+  confirmSheet('Aktive Saison löschen?', `<b>${esc(s.name)}</b> mit allen Ergebnissen wird gelöscht. Spielerprofile bleiben erhalten.`, 'Endgültig löschen', async () => {
+    st.seasons.delete(s.id); await DB.del('seasons', s.id); st.meta.activeSeasonId = null; await saveMeta();
+    try { localStorage.removeItem('durakis-public-odl-mirror'); } catch (e) { /* egal */ }
+    go('home'); toast('Saison gelöscht');
+  }, true);
+};
+
+// ---------- Import ----------
+async function importData(text) {
+  let data;
+  try { data = JSON.parse(text); } catch (e) { toast('Datei ist kein gültiges JSON.'); return; }
+  if (!data || data.app !== 'orbit-durak-league') { toast('Keine ORBIT-DURAK-LEAGUE-Datei.'); return; }
+  const seasons = data.type === 'season' ? [data.season] : (data.seasons || []);
+  const players = data.players || [];
+  const okS = seasons.every(s => s && s.id && Array.isArray(s.participants) && s.config && 'results' in s);
+  const okP = players.every(p => p && p.id && typeof p.name === 'string');
+  if (!okS || !okP) { toast('Datei unvollständig oder beschädigt – Import abgebrochen.'); return; }
+  window.__import = { seasons, players, meta: data.meta || null, type: data.type };
+  openSheet(`<div class="sh"><h2>Daten importieren</h2><button class="iconbtn" data-act="closeSheet">${ic('x')}</button></div>
+    <p class="muted">Gefunden: <b>${players.length}</b> Spielerprofile, <b>${seasons.length}</b> Saison(s)${data.exportedAt ? ' · exportiert ' + esc(String(data.exportedAt).slice(0, 16).replace('T', ' ')) : ''}.</p>
+    <div class="stack"><button class="btn primary block" data-act="importMerge">${ic('swap')} Zusammenführen (gleiche IDs werden aktualisiert)</button>
+    ${data.type === 'backup' ? `<button class="btn danger block" data-act="importReplace">${ic('trash')} Alles ersetzen (Wiederherstellung)</button>` : ''}</div>`);
+}
+A.importMerge = async () => {
+  const im = window.__import; if (!im) return;
+  for (const p of im.players) { st.players.set(p.id, p); await DB.put('players', p); }
+  for (const s of im.seasons) { st.seasons.set(s.id, s); await DB.put('seasons', s); }
+  if (!season() && im.meta && im.meta.activeSeasonId && st.seasons.has(im.meta.activeSeasonId)) { st.meta.activeSeasonId = im.meta.activeSeasonId; await saveMeta(); }
+  closeSheet(); markSaved(); render(); toast('Import abgeschlossen');
+};
+A.importReplace = () => confirmSheet('Alle Daten ersetzen?', 'Alle aktuellen Profile und Saisons auf dieser Station werden durch das Backup ersetzt.', 'Ersetzen', async () => {
+  const im = window.__import;
+  await DB.clear('players'); await DB.clear('seasons');
+  st.players.clear(); st.seasons.clear();
+  for (const p of im.players) { st.players.set(p.id, p); await DB.put('players', p); }
+  for (const s of im.seasons) { st.seasons.set(s.id, s); await DB.put('seasons', s); }
+  st.meta = { ...st.meta, ...(im.meta || {}), key: 'meta' };
+  if (st.meta.activeSeasonId && !st.seasons.has(st.meta.activeSeasonId)) st.meta.activeSeasonId = null;
+  await saveMeta();
+  try { localStorage.removeItem('durakis-public-odl-mirror'); } catch (e) { /* egal */ }
+  markSaved(); go(season() ? (season().status === 'setup' ? 'setup' : 'live') : 'home'); toast('Backup wiederhergestellt');
+}, true);
+
+// ---------- Delegation ----------
+document.addEventListener('click', async (ev) => {
+  const nav = ev.target.closest('[data-nav]');
+  const act = ev.target.closest('[data-act]');
+  if (act && (!nav || act.contains(nav) === false || nav.contains(act))) {
+    const fn = A[act.dataset.act];
+    if (fn) { if (act.dataset.act !== 'scrim') ev.preventDefault(); try { await fn(act.dataset, act, ev); } catch (e) { console.error(e); toast('Fehler: ' + esc(e.message)); } }
+    return;
+  }
+  if (nav) {
+    ev.preventDefault();
+    const d = nav.dataset;
+    const args = {};
+    if (d.day != null) args.day = d.day === 'season' ? 'season' : +d.day;
+    if (d.tab) args.tab = d.tab;
+    if (d.sid) args.sid = d.sid;
+    closeSheet(); closeOverlay();
+    go(d.nav, args);
+  }
+});
+let cfgTimer = null;
+document.addEventListener('input', (ev) => {
+  const el = ev.target;
+  if (el.dataset.cfg) {
+    const s = season(); if (!s) return;
+    const k = el.dataset.cfg;
+    if (k === 'name') s.name = el.value.trim() || 'Saison';
+    else if (k === 'payoutDist') { s.config.payoutDist = el.value.split(/[^0-9.,]+/).map(x => parseFloat(x.replace(',', '.'))).filter(x => !isNaN(x)); const ds = $('#distSum'); if (ds) ds.textContent = s.config.payoutDist.reduce((a, b) => a + b, 0); }
+    else if (k === 'minGames') s.config.minGames = el.value === '' ? null : Math.max(0, parseInt(el.value, 10) || 0);
+    else if (k === 'fee') s.config.fee = Math.max(0, parseFloat(el.value) || 0);
+    else { const v = parseInt(el.value, 10); if (!isNaN(v)) s.config[k] = Math.max(+el.min || 0, Math.min(+el.max || 999, v)); }
+    s.schedule = null; s.validation = null;
+    const info = $('#cfgInfo'); if (info) info.innerHTML = cfgInfo(s);
+    clearTimeout(cfgTimer); cfgTimer = setTimeout(() => saveSeason(s), 300);
+  }
+  if (el.id === 'regName' && st.reg) st.reg.name = el.value;
+});
+document.addEventListener('change', async (ev) => {
+  const el = ev.target;
+  if (el.id === 'regPhoto' && el.files[0]) { try { st.reg.photo = await resizeImage(el.files[0]); render(); } catch (e) { toast('Bild konnte nicht gelesen werden.'); } }
+  if (el.id === 'editPhoto' && el.files[0]) { try { st.editP.name = ($('#editName') || {}).value || st.editP.name; st.editP.photo = await resizeImage(el.files[0]); openSheet(profileSheetHTML()); } catch (e) { toast('Bild konnte nicht gelesen werden.'); } }
+  if (el.id === 'importFile' && el.files[0]) { const t = await el.files[0].text(); el.value = ''; importData(t); }
+  if (el.dataset.cmp) { go('archive', { ...st.args, tab: 'compare', [el.dataset.cmp]: el.value }); }
+});
+document.addEventListener('submit', async (ev) => {
+  if (ev.target.id !== 'regForm') return;
+  ev.preventDefault();
+  const s = season(); const r = st.reg;
+  const name = (r.name || '').trim();
+  if (!name) { toast('Bitte einen Spielernamen eingeben.'); return; }
+  let p = [...st.players.values()].find(q => q.name.toLowerCase() === name.toLowerCase());
+  if (p && s.participants.some(x => x.pid === p.id)) { toast('Dieser Spieler ist bereits registriert.'); return; }
+  if (p) { toast(`Bestehendes Profil „${esc(p.name)}“ übernommen.`); if (r.photo) { p.photo = r.photo; await savePlayer(p); } }
+  else { p = { id: uid(), name, photo: r.photo, avatar: r.avatar, createdAt: Date.now() }; st.players.set(p.id, p); await savePlayer(p); }
+  await registerPlayer(s, p.id);
+  st.reg = freshReg();
+  render();
+  const i = $('#regName'); if (i) i.focus();
+});
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { closeSheet(); } });
+// Diagramm-Tooltips (Maus & Touch)
+let tipEl = null;
+function showTip(target, x, y) {
+  if (!tipEl) { tipEl = document.createElement('div'); tipEl.className = 'tip'; document.body.appendChild(tipEl); }
+  tipEl.textContent = target.getAttribute('data-tip');
+  tipEl.style.display = 'block';
+  const w = tipEl.offsetWidth;
+  tipEl.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, x - w / 2)) + 'px';
+  tipEl.style.top = Math.max(8, y - 48) + 'px';
+}
+document.addEventListener('pointermove', (ev) => { const t = ev.target.closest && ev.target.closest('[data-tip]'); if (t) showTip(t, ev.clientX, ev.clientY); else if (tipEl) tipEl.style.display = 'none'; });
+document.addEventListener('pointerdown', (ev) => { const t = ev.target.closest && ev.target.closest('[data-tip]'); if (t) showTip(t, ev.clientX, ev.clientY); else if (tipEl) tipEl.style.display = 'none'; });
+
+// ---------- Start ----------
+(async function init() {
+  if(editionStartup())return;
+  if (new URLSearchParams(location.search).get('view') === 'tabelle') { roView(); return; }
+  await DB.open();
+  try {
+    const [players, seasons, metas] = await Promise.all([DB.all('players'), DB.all('seasons'), DB.all('meta')]);
+    players.forEach(p => st.players.set(p.id, p));
+    seasons.forEach(s => st.seasons.set(s.id, s));
+    const m = metas.find(x => x.key === 'meta'); if (m) st.meta = { ...st.meta, ...m };
+  } catch (e) { saveFail(e); }
+  // Rückfall: Spiegel der aktiven Saison (falls IndexedDB-Schreibvorgang verloren ging)
+  try {
+    const mir = JSON.parse(localStorage.getItem('durakis-public-odl-mirror') || 'null');
+    if (mir && mir.id && mir.id === st.meta.activeSeasonId) {
+      const cur = st.seasons.get(mir.id);
+      if (!cur || (mir.updatedAt || 0) > (cur.updatedAt || 0)) { st.seasons.set(mir.id, mir); await DB.put('seasons', mir); }
+    }
+  } catch (e) { /* kein Spiegel */ }
+  if (st.meta.activeSeasonId && !st.seasons.has(st.meta.activeSeasonId)) st.meta.activeSeasonId = null;
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* optional */ }
+  const s = season();
+  st.view = s ? (s.status === 'setup' ? 'setup' : (isFinished(s) ? 'finale' : 'live')) : 'home';
+  render();
+  if (s && s.status === 'running') { toast('Saison wiederaufgenommen – alle Ergebnisse geladen.'); pushSnapshot(s); }
+  setInterval(() => { if (st.view === 'live' && !st.sheet && !$('#overlay') && document.activeElement === document.body) render(); }, 30000);
+  window.__odl = { st, C, render, go, DB };
+})();
+
+})();
+</script>
+</body>
+</html>
