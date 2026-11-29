@@ -1,0 +1,38 @@
+ORBIT ARCADE – Lizenz: 2048
+===========================
+Quelle:   https://github.com/gabrielecirulli/2048
+Stand:    Commit 478b6ec
+Lizenz:   MIT (Datei LICENSE.txt im Quell-Repository)
+Urheber:  Gabriele Cirulli
+
+Übernommen: Spiellogik (js/game_manager.js, grid.js, tile.js, html_actuator.js,
+keyboard_input_manager.js, local_storage_manager.js, Polyfills).
+Änderungen für ORBIT ARCADE:
+ - Oberfläche neu gestaltet (ORBIT-Farben, deutsche Texte, ohne Schriftdateien, ohne Links nach außen)
+ - Speicherschlüssel auf "orbit.arcade.2048.*" umgestellt
+ - Wischen über einen größeren Bereich; Tasten-Doppelbindung an Schaltflächen entfernt
+ - Nicht übernommen: Clear-Sans-Schriften, Icons, Meta-Grafiken, SCSS, Hinweistexte des Originals
+
+Originaler Lizenztext:
+----------------------
+The MIT License (MIT)
+
+Copyright (c) 2014 Gabriele Cirulli
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="de">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; media-src 'self' data: blob:; worker-src 'none'"><meta name="referrer" content="no-referrer">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<link rel="icon" href="data:,">
+<title>2048</title>
+<style>
+/* 2048 – Spiellogik von Gabriele Cirulli (MIT, siehe licenses/2048.txt). Oberfläche: ORBIT ARCADE. */
+:root{--bg:#0B121A;--sec:#101C26;--card:#14232E;--act:#1B2D39;--line:#293C48;--text:#EDF4F7;--mute:#91A8B6;--acc:#74C7C2;
+--f:min(calc(100vw - 32px),500px);--g:calc(var(--f) * .026);--t:calc((var(--f) - var(--g) * 5) / 4)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--sec);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,'DejaVu Sans',sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+.wrap{height:100%;max-width:540px;margin:0 auto;display:flex;flex-direction:column;padding:12px 16px 16px;gap:12px}
+.top{display:flex;gap:10px;align-items:stretch;flex-shrink:0}
+.box{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;min-height:58px}
+.box small{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--mute)}
+.score-container,.best-container{position:relative;font-size:26px;font-weight:800;line-height:1.15;color:var(--text)}
+.best-container{color:var(--acc)}
+.score-addition{position:absolute;right:0;top:0;color:var(--acc);font-size:18px;font-weight:800;animation:up .6s ease-out forwards;pointer-events:none}
+@keyframes up{from{transform:translateY(0);opacity:1}to{transform:translateY(-28px);opacity:0}}
+.restart-button,.keep-playing-button,.retry-button{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 22px;background:var(--act);border:1px solid var(--acc);border-radius:14px;color:var(--acc);font-size:18px;font-weight:800;cursor:pointer;text-decoration:none}
+.restart-button:active,.keep-playing-button:active,.retry-button:active{background:var(--line)}
+.hint{font-size:14px;color:var(--mute);text-align:center;flex-shrink:0}
+.swipe{flex:1;min-height:0;display:flex;align-items:flex-start;justify-content:center;touch-action:none}
+.game-container{position:relative;width:var(--f);height:var(--f);background:var(--card);border:1px solid var(--line);border-radius:16px;touch-action:none}
+.grid-container{position:absolute;inset:0}
+.grid-cell{position:absolute;width:var(--t);height:var(--t);border-radius:10px;background:var(--sec)}
+.tile-container{position:absolute;inset:0}
+.tile{position:absolute;left:var(--g);top:var(--g);width:var(--t);height:var(--t);transition:transform 100ms ease-in-out}
+.tile-inner{width:100%;height:100%;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;background:#2F6F73;color:#EDF4F7}
+.tile-super .tile-inner{background:#EDF4F7;color:#0B121A;font-size:calc(var(--t) * .24)}
+@keyframes appear{0%{opacity:0;transform:scale(0)}100%{opacity:1;transform:scale(1)}}
+@keyframes pop{0%{transform:scale(0)}50%{transform:scale(1.15)}100%{transform:scale(1)}}
+.tile-new .tile-inner{animation:appear 200ms ease 100ms both}
+.tile-merged .tile-inner{z-index:20;animation:pop 200ms ease 100ms both}
+.grid-cell:nth-child(1){left:calc(var(--g) + (var(--t) + var(--g)) * 0);top:calc(var(--g) + (var(--t) + var(--g)) * 0)}
+.grid-cell:nth-child(2){left:calc(var(--g) + (var(--t) + var(--g)) * 1);top:calc(var(--g) + (var(--t) + var(--g)) * 0)}
+.grid-cell:nth-child(3){left:calc(var(--g) + (var(--t) + var(--g)) * 2);top:calc(var(--g) + (var(--t) + var(--g)) * 0)}
+.grid-cell:nth-child(4){left:calc(var(--g) + (var(--t) + var(--g)) * 3);top:calc(var(--g) + (var(--t) + var(--g)) * 0)}
+.grid-cell:nth-child(5){left:calc(var(--g) + (var(--t) + var(--g)) * 0);top:calc(var(--g) + (var(--t) + var(--g)) * 1)}
+.grid-cell:nth-child(6){left:calc(var(--g) + (var(--t) + var(--g)) * 1);top:calc(var(--g) + (var(--t) + var(--g)) * 1)}
+.grid-cell:nth-child(7){left:calc(var(--g) + (var(--t) + var(--g)) * 2);top:calc(var(--g) + (var(--t) + var(--g)) * 1)}
+.grid-cell:nth-child(8){left:calc(var(--g) + (var(--t) + var(--g)) * 3);top:calc(var(--g) + (var(--t) + var(--g)) * 1)}
+.grid-cell:nth-child(9){left:calc(var(--g) + (var(--t) + var(--g)) * 0);top:calc(var(--g) + (var(--t) + var(--g)) * 2)}
+.grid-cell:nth-child(10){left:calc(var(--g) + (var(--t) + var(--g)) * 1);top:calc(var(--g) + (var(--t) + var(--g)) * 2)}
+.grid-cell:nth-child(11){left:calc(var(--g) + (var(--t) + var(--g)) * 2);top:calc(var(--g) + (var(--t) + var(--g)) * 2)}
+.grid-cell:nth-child(12){left:calc(var(--g) + (var(--t) + var(--g)) * 3);top:calc(var(--g) + (var(--t) + var(--g)) * 2)}
+.grid-cell:nth-child(13){left:calc(var(--g) + (var(--t) + var(--g)) * 0);top:calc(var(--g) + (var(--t) + var(--g)) * 3)}
+.grid-cell:nth-child(14){left:calc(var(--g) + (var(--t) + var(--g)) * 1);top:calc(var(--g) + (var(--t) + var(--g)) * 3)}
+.grid-cell:nth-child(15){left:calc(var(--g) + (var(--t) + var(--g)) * 2);top:calc(var(--g) + (var(--t) + var(--g)) * 3)}
+.grid-cell:nth-child(16){left:calc(var(--g) + (var(--t) + var(--g)) * 3);top:calc(var(--g) + (var(--t) + var(--g)) * 3)}
+.tile-position-1-1{transform:translate(calc((var(--t) + var(--g)) * 0),calc((var(--t) + var(--g)) * 0))}
+.tile-position-1-2{transform:translate(calc((var(--t) + var(--g)) * 0),calc((var(--t) + var(--g)) * 1))}
+.tile-position-1-3{transform:translate(calc((var(--t) + var(--g)) * 0),calc((var(--t) + var(--g)) * 2))}
+.tile-position-1-4{transform:translate(calc((var(--t) + var(--g)) * 0),calc((var(--t) + var(--g)) * 3))}
+.tile-position-2-1{transform:translate(calc((var(--t) + var(--g)) * 1),calc((var(--t) + var(--g)) * 0))}
+.tile-position-2-2{transform:translate(calc((var(--t) + var(--g)) * 1),calc((var(--t) + var(--g)) * 1))}
+.tile-position-2-3{transform:translate(calc((var(--t) + var(--g)) * 1),calc((var(--t) + var(--g)) * 2))}
+.tile-position-2-4{transform:translate(calc((var(--t) + var(--g)) * 1),calc((var(--t) + var(--g)) * 3))}
+.tile-position-3-1{transform:translate(calc((var(--t) + var(--g)) * 2),calc((var(--t) + var(--g)) * 0))}
+.tile-position-3-2{transform:translate(calc((var(--t) + var(--g)) * 2),calc((var(--t) + var(--g)) * 1))}
+.tile-position-3-3{transform:translate(calc((var(--t) + var(--g)) * 2),calc((var(--t) + var(--g)) * 2))}
+.tile-position-3-4{transform:translate(calc((var(--t) + var(--g)) * 2),calc((var(--t) + var(--g)) * 3))}
+.tile-position-4-1{transform:translate(calc((var(--t) + var(--g)) * 3),calc((var(--t) + var(--g)) * 0))}
+.tile-position-4-2{transform:translate(calc((var(--t) + var(--g)) * 3),calc((var(--t) + var(--g)) * 1))}
+.tile-position-4-3{transform:translate(calc((var(--t) + var(--g)) * 3),calc((var(--t) + var(--g)) * 2))}
+.tile-position-4-4{transform:translate(calc((var(--t) + var(--g)) * 3),calc((var(--t) + var(--g)) * 3))}
+.tile-2 .tile-inner{background:#1B2D39;color:#EDF4F7;font-size:calc(var(--t)*.42)}
+.tile-4 .tile-inner{background:#223A48;color:#EDF4F7;font-size:calc(var(--t)*.42)}
+.tile-8 .tile-inner{background:#2A5560;color:#EDF4F7;font-size:calc(var(--t)*.42)}
+.tile-16 .tile-inner{background:#2F6F73;color:#EDF4F7;font-size:calc(var(--t)*.42)}
+.tile-32 .tile-inner{background:#3A8C88;color:#0B121A;font-size:calc(var(--t)*.42)}
+.tile-64 .tile-inner{background:#4FA9A2;color:#0B121A;font-size:calc(var(--t)*.42)}
+.tile-128 .tile-inner{background:#74C7C2;color:#0B121A;font-size:calc(var(--t)*.34)}
+.tile-256 .tile-inner{background:#8ED3CE;color:#0B121A;font-size:calc(var(--t)*.34)}
+.tile-512 .tile-inner{background:#A9DFDA;color:#0B121A;font-size:calc(var(--t)*.34)}
+.tile-1024 .tile-inner{background:#C6EBE8;color:#0B121A;font-size:calc(var(--t)*.27)}
+.tile-2048 .tile-inner{background:#EDF4F7;color:#0B121A;font-size:calc(var(--t)*.27)}
+.game-message{display:none;position:absolute;inset:0;z-index:100;border-radius:16px;background:rgba(11,18,26,.9);flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.game-message p{margin:0 0 20px;font-size:40px;font-weight:800}
+.game-message .lower{display:flex;gap:12px}
+.game-message.game-won,.game-message.game-over{display:flex;animation:appear 300ms ease 600ms both}
+.game-message.game-won .retry-button,.game-message.game-over .keep-playing-button{display:none}
+</style>
+<link rel="stylesheet" href="/Durakis/shared/fullscreen.css"><script defer src="/Durakis/shared/fullscreen.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="box"><small>PUNKTE</small><div class="score-container">0</div></div>
+    <div class="box"><small>BESTWERT</small><div class="best-container">0</div></div>
+    <a class="restart-button" role="button" aria-label="Neues Spiel">Neu</a>
+  </div>
+  <div class="swipe">
+    <div class="game-container">
+      <div class="game-message"><p></p><div class="lower"><a class="keep-playing-button" role="button">Weiter spielen</a><a class="retry-button" role="button">Nochmal</a></div></div>
+      <div class="grid-container"><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div></div>
+      <div class="tile-container"></div>
+    </div>
+  </div>
+  <div class="hint">Wischen: gleiche Zahlen verschmelzen. Ziel: 2048.</div>
+</div>
+<script src="js/classlist_polyfill.js"></script>
+<script src="js/animframe_polyfill.js"></script>
+<script src="js/keyboard_input_manager.js"></script>
+<script src="js/html_actuator.js"></script>
+<script src="js/grid.js"></script>
+<script src="js/tile.js"></script>
+<script src="js/local_storage_manager.js"></script>
+<script src="js/game_manager.js"></script>
+<script src="js/application.js"></script>
+<nav class="orbit-game-nav" aria-label="Open Orbit"><button type="button" class="orbit-fullscreen" data-orbit-fullscreen aria-pressed="false" title="Vollbild einschalten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg><span>Vollbild</span></button><a href="/Durakis/">Open Orbit</a></nav>
+</body>
+</html>

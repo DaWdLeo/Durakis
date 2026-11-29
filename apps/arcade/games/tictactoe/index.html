@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="de">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; media-src 'self' data: blob:; worker-src 'none'"><meta name="referrer" content="no-referrer">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<link rel="icon" href="data:,">
+<title>Tic-Tac-Toe</title>
+<style>
+/* Tic-Tac-Toe – Vorlage: stahllll/simple-games (MIT laut README, siehe licenses/simple-games.txt). Oberfläche: ORBIT ARCADE. */
+:root{--bg:#0B121A;--sec:#101C26;--card:#14232E;--act:#1B2D39;--line:#293C48;--text:#EDF4F7;--mute:#91A8B6;--acc:#74C7C2;--p2:#E8A33D;--f:min(calc(100vw - 32px),500px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--sec);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,'DejaVu Sans',sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+.wrap{height:100%;max-width:540px;margin:0 auto;display:flex;flex-direction:column;padding:12px 16px 16px;gap:12px}
+.top{display:flex;gap:10px;align-items:stretch;flex-shrink:0}
+.box{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;min-height:58px}
+.box small{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--mute)}
+.box b{display:block;font-size:26px;font-weight:800;line-height:1.15}
+.box.x b{color:var(--acc)}.box.o b{color:var(--p2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;min-width:54px;padding:0 20px;background:var(--act);border:1px solid var(--acc);border-radius:14px;color:var(--acc);font-size:18px;font-weight:800}
+.btn:active{background:var(--line)}
+.btn.o{border-color:var(--p2);color:var(--p2)}
+.btn.big{min-width:240px;min-height:64px;font-size:20px;flex-shrink:0}
+.status{font-size:22px;font-weight:800;text-align:center;min-height:30px;flex-shrink:0}
+.area{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:14px;position:relative}
+.board{flex-shrink:0;width:var(--f);height:var(--f);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:10px}
+.cell{min-height:0;overflow:hidden;display:grid;place-items:center;padding:0;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.cell:active:not(:disabled){background:var(--act)}
+.cell svg{width:58%;height:58%}
+.cell.win{border-color:var(--acc);background:var(--act)}
+.cell.win.po{border-color:var(--p2)}
+.ov{position:absolute;inset:0 0 auto 0;height:var(--f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;background:rgba(16,28,38,.97);z-index:5}
+.ov[hidden]{display:none}
+.ov h2{margin:0;font-size:34px;font-weight:800}
+.ov p{margin:0;font-size:18px;color:var(--mute)}
+</style>
+<link rel="stylesheet" href="/Durakis/shared/orbit-wheel.css?v=7">
+<style>.md-on .md-btn{display:none}.md-stage{width:100%;max-width:440px;flex-shrink:0}.md-stage[hidden],.md-name[hidden]{display:none}.md-name{font-size:22px;font-weight:800;color:var(--acc);min-height:28px}</style>
+<link rel="stylesheet" href="/Durakis/shared/fullscreen.css"><script defer src="/Durakis/shared/fullscreen.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="box x"><small id="nx">X</small><b id="sx">0</b></div>
+    <div class="box"><small>REMIS</small><b id="sd">0</b></div>
+    <div class="box o"><small id="no">O</small><b id="so">0</b></div>
+    <button class="btn" id="modeB" type="button">Modus</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="area">
+    <div class="board" id="board"></div>
+    <button class="btn big" id="again" type="button" hidden>Nochmal</button>
+    <div class="ov" id="ov">
+      <h2>Tic-Tac-Toe</h2><p>Wähle den Gegner.</p>
+      <button class="btn big" id="mE" type="button">Computer · leicht</button>
+      <button class="btn big" id="mH" type="button">Computer · schwer</button>
+      <button class="btn big o" id="m2" type="button">Zu zweit</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var KEY = "orbit.arcade.tictactoe.tally";
+  var LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  var X_SVG = '<svg viewBox="0 0 48 48" fill="none" stroke="#74C7C2" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path d="M10 10l28 28M38 10L10 38"/></svg>';
+  var O_SVG = '<svg viewBox="0 0 48 48" fill="none" stroke="#E8A33D" stroke-width="5" aria-hidden="true"><circle cx="24" cy="24" r="15"/></svg>';
+  var $ = function (i) { return document.getElementById(i); };
+  var boardEl = $("board"), statusEl = $("status"), ov = $("ov"), againB = $("again");
+  var mode = "2p"; /* easy | hard | 2p */
+  var board, cur, over, first = "X", tally = { "2p": [0, 0, 0], easy: [0, 0, 0], hard: [0, 0, 0] }, tm = null;
+  try { var t = JSON.parse(localStorage.getItem(KEY) || "null"); if (t) for (var k in tally) if (t[k]) tally[k] = t[k]; } catch (e) {}
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(tally)); } catch (e) {} }
+  function names() { return mode === "2p" ? ["Spieler X", "Spieler O"] : ["Du (X)", "Computer (O)"]; }
+  function scores() {
+    var t = tally[mode], n = names();
+    $("nx").textContent = n[0].toUpperCase(); $("no").textContent = n[1].toUpperCase();
+    $("sx").textContent = t[0]; $("sd").textContent = t[1]; $("so").textContent = t[2];
+  }
+  function newRound() {
+    clearTimeout(tm);
+    board = Array(9).fill(null); over = false; againB.hidden = true;
+    cur = mode === "2p" ? first : "X";
+    if (mode === "2p") first = first === "X" ? "O" : "X";
+    render(); say();
+  }
+  function say() {
+    var n = names();
+    statusEl.textContent = (cur === "X" ? n[0] : n[1]) + " ist dran";
+    statusEl.style.color = cur === "X" ? "#74C7C2" : "#E8A33D";
+  }
+  function render(win) {
+    boardEl.innerHTML = "";
+    for (var i = 0; i < 9; i++) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "cell"; b.setAttribute("aria-label", "Feld " + (i + 1));
+      b.innerHTML = board[i] === "X" ? X_SVG : board[i] === "O" ? O_SVG : "";
+      if (win && win.line.indexOf(i) >= 0) b.className += " win" + (win.w === "O" ? " po" : "");
+      (function (n) { b.addEventListener("click", function () { tap(n); }); })(i);
+      boardEl.appendChild(b);
+    }
+  }
+  function tap(i) {
+    if (over || board[i]) return;
+    if (mode !== "2p" && cur === "O") return;
+    place(i);
+  }
+  function winner(b) {
+    for (var k = 0; k < LINES.length; k++) {
+      var l = LINES[k];
+      if (b[l[0]] && b[l[0]] === b[l[1]] && b[l[0]] === b[l[2]]) return { w: b[l[0]], line: l };
+    }
+    return null;
+  }
+  function place(i) {
+    board[i] = cur;
+    var w = winner(board);
+    if (w) return end(w);
+    if (board.every(Boolean)) return end(null);
+    cur = cur === "X" ? "O" : "X"; render(); say();
+    if (mode !== "2p" && cur === "O") { statusEl.textContent = "Computer denkt …"; tm = setTimeout(ai, 450); }
+  }
+  function end(w) {
+    over = true; render(w);
+    var t = tally[mode], n = names();
+    if (!w) { t[1]++; statusEl.textContent = "Unentschieden"; statusEl.style.color = "#EDF4F7"; }
+    else { var x = w.w === "X"; t[x ? 0 : 2]++; statusEl.textContent = (x ? n[0] : n[1]) + " gewinnt"; statusEl.style.color = x ? "#74C7C2" : "#E8A33D"; }
+    save(); scores(); againB.hidden = false;
+  }
+  function empties(b) { var r = []; for (var i = 0; i < 9; i++) if (!b[i]) r.push(i); return r; }
+  function minimax(b, p) {
+    var w = winner(b);
+    if (w) return w.w === "O" ? 10 : -10;
+    var e = empties(b); if (!e.length) return 0;
+    var best = p === "O" ? -99 : 99;
+    for (var k = 0; k < e.length; k++) {
+      b[e[k]] = p; var s = minimax(b, p === "O" ? "X" : "O"); b[e[k]] = null;
+      if (p === "O" ? s > best : s < best) best = s;
+    }
+    return best;
+  }
+  function ai() {
+    if (over || cur !== "O") return;
+    var e = empties(board), pick;
+    if (mode === "easy" && Math.random() < 0.55) pick = e[Math.floor(Math.random() * e.length)];
+    else {
+      var bs = -99, cands = [];
+      e.forEach(function (i) {
+        board[i] = "O"; var s = minimax(board, "X"); board[i] = null;
+        if (s > bs) { bs = s; cands = [i]; } else if (s === bs) cands.push(i);
+      });
+      pick = cands[Math.floor(Math.random() * cands.length)];
+    }
+    place(pick);
+  }
+  function choose(m) { mode = m; first = "X"; ov.hidden = true; scores(); newRound(); }
+  $("mE").addEventListener("click", function () { choose("easy"); });
+  $("mH").addEventListener("click", function () { choose("hard"); });
+  $("m2").addEventListener("click", function () { choose("2p"); });
+  againB.addEventListener("click", newRound);
+  $("modeB").addEventListener("click", function () { clearTimeout(tm); ov.hidden = false; });
+  window.addEventListener("pagehide", function () { clearTimeout(tm); });
+  board = Array(9).fill(null); over = true; cur = "X"; render(); scores();
+  window.__ttt = { get board() { return board; }, get mode() { return mode; }, get over() { return over; } };
+})();
+</script>
+<script src="/Durakis/shared/orbit-wheel.js?v=7"></script>
+<script src="../../mode-disk.js?v=1"></script>
+<script>ArcadeModeDisk({overlay:"ov",game:"tictactoe",modes:[{btn:"mE",icon:"easy"},{btn:"mH",icon:"hard"},{btn:"m2",icon:"two"}]});</script>
+<nav class="orbit-game-nav" aria-label="Open Orbit"><button type="button" class="orbit-fullscreen" data-orbit-fullscreen aria-pressed="false" title="Vollbild einschalten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg><span>Vollbild</span></button><a href="/Durakis/">Open Orbit</a></nav>
+</body>
+</html>

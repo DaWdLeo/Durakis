@@ -1,0 +1,22 @@
+ORBIT ARCADE – Lizenz: simple-games (Snake, Memory, Tic-Tac-Toe, Pong)
+======================================================================
+Quelle:   https://github.com/stahllll/simple-games
+Stand:    Commit 42148a4
+Lizenz:   "MIT" (Angabe im README.md, Abschnitt "License")
+Hinweis:  Das Repository enthält KEINE Datei LICENSE und nennt keinen Urheber.
+          Es gibt daher keinen vollständigen MIT-Lizenztext mit Copyright-Zeile.
+          Übernahme auf Grundlage der README-Angabe "MIT"; Entscheidung des
+          Betreibers (L), dokumentiert am 2026-11-05.
+
+Verwendet als Vorlage (Spielregeln und Ablauf):
+ - snake.html          -> games/snake/index.html
+ - memory-match.html   -> games/memory/index.html (neu: Modus "Zu zweit")
+ - tic-tac-toe.html    -> games/tictactoe/index.html (Minimax-Computer, Modus "Zu zweit")
+ - pong.html           -> games/pong/index.html (Hochformat, neue Steuerung für zwei Spieler)
+Änderungen für ORBIT ARCADE:
+ - Oberfläche neu gestaltet (ORBIT-Farben, deutsche Texte, kein Leuchten/Schatten)
+ - Speicherschlüssel auf "orbit.arcade.<id>.*" umgestellt
+ - Steuerung für Touchscreen (Wischen, Antippen, Pointer-Events)
+ - Nicht übernommen: sfx.js (Ton), Tastatur-Hilfstexte
+MIT-Bedingung (sinngemäß): Hinweis auf Herkunft und Lizenz beibehalten.
+Dieser Hinweis erfüllt das.
