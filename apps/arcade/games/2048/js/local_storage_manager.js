@@ -1,4 +1,4 @@
-/* ORBIT ARCADE: Speicherschlüssel mit Präfix orbit.arcade.2048. (Bestwert = nur Zahl). Logik: Gabriele Cirulli, MIT, siehe licenses/2048.txt */
+/* ORBIT ARCADE: Speicherschlüssel mit Präfix durakis.public.arcade.2048. (Bestwert = nur Zahl). Logik: Gabriele Cirulli, MIT, siehe licenses/2048.txt */
 window.fakeStorage = {
   _data: {},
   setItem: function (id, val) { return this._data[id] = String(val); },
@@ -8,14 +8,14 @@ window.fakeStorage = {
 };
 
 function LocalStorageManager() {
-  this.bestScoreKey = "orbit.arcade.2048.best";
-  this.gameStateKey = "orbit.arcade.2048.state";
+  this.bestScoreKey = "durakis.public.arcade.2048.best";
+  this.gameStateKey = "durakis.public.arcade.2048.state";
   var supported = this.localStorageSupported();
   this.storage = supported ? window.localStorage : window.fakeStorage;
 }
 
 LocalStorageManager.prototype.localStorageSupported = function () {
-  var testKey = "orbit.arcade.2048.test";
+  var testKey = "durakis.public.arcade.2048.test";
   try {
     var storage = window.localStorage;
     storage.setItem(testKey, "1");

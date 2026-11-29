@@ -1,5 +1,5 @@
 /* Modus-Disk fuer Spielmenues (ORBIT ARCADE). Nutzt /shared/orbit-wheel.js unveraendert.
-   Fehlt der Baustein, bleiben die Knoepfe sichtbar. Gewaehlter Modus: orbit.arcade.<id>.mode */
+   Fehlt der Baustein, bleiben die Knoepfe sichtbar. Gewaehlter Modus: durakis.public.arcade.<id>.mode */
 (function () {
   var I = {
     one: '<circle cx="24" cy="16" r="7"/><path d="M11 40c1-8 6-12 13-12s12 4 13 12"/>',
@@ -10,7 +10,7 @@
   };
   window.ArcadeModeDisk = function (o) {
     if (!window.OrbitWheel) return null;
-    var ov = document.getElementById(o.overlay), key = "orbit.arcade." + o.game + ".mode";
+    var ov = document.getElementById(o.overlay), key = "durakis.public.arcade." + o.game + ".mode";
     var btns = o.modes.map(function (m) { return document.getElementById(m.btn); });
     var stage = document.createElement("div"); stage.className = "md-stage";
     var nm = document.createElement("div"); nm.className = "md-name";
